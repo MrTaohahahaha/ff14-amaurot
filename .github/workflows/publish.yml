@@ -1,0 +1,55 @@
+name: Publish Amaurot game
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.github/**']
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - name: Check out publication repository
+        uses: actions/checkout@v6
+      - name: Import and verify the initial game snapshot
+        shell: bash
+        run: |
+          if [ ! -f index.html ]; then
+            python3 import-site.py
+            touch .nojekyll
+            git add --all
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import verified Amaurot web game assets'
+            git push origin HEAD:main
+          fi
+      - name: Prepare static website
+        run: |
+          test -f index.html
+          mkdir -p _site
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='import-manifest.json' --exclude='import-site.py' ./ _site/
+          touch _site/.nojekyll
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
