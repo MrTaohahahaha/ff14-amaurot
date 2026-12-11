@@ -3,7 +3,6 @@ name: Publish Amaurot game
 on:
   push:
     branches: [main]
-    paths-ignore: ['.github/**']
   workflow_dispatch:
 
 concurrency:
@@ -23,7 +22,99 @@ jobs:
         shell: bash
         run: |
           if [ ! -f index.html ]; then
-            python3 import-site.py
+            python3 -B - <<'PY'
+          #!/usr/bin/env python3
+          """Restore five known HTTP text transformations; retain original strict hashes."""
+          import hashlib
+          import importlib.util
+          import pathlib
+          import re
+          import sys
+          
+          ROOT = pathlib.Path(__file__).resolve().parent
+          SPEC = importlib.util.spec_from_file_location("amaurot_import", ROOT / "import-site.py")
+          BASE = importlib.util.module_from_spec(SPEC)
+          SPEC.loader.exec_module(BASE)
+          ORIGINAL_DOWNLOAD = BASE.download
+          RULES = {
+              "appearance-colors.js": (195, frozenset(range(1, 194))),
+              "asset-map.json": (734, frozenset(range(1, 735))),
+              "original-game.js": (160, frozenset((135, 159, 160))),
+              "index.html": (28, frozenset((26, 27, 28))),
+              "original.html": (28, frozenset((26, 27, 28))),
+          }
+          SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.IGNORECASE | re.DOTALL)
+          PADDING = 64 * 1024
+          
+          
+          def restore(entry, raw):
+              if len(raw) == entry["bytes"] and hashlib.sha256(raw).hexdigest() == entry["sha256"]:
+                  return raw
+              name = entry["path"]
+              if name not in RULES or len(raw) > entry["bytes"] + PADDING:
+                  raise ValueError("Unexpected text transformation: " + name)
+              text = raw.decode("utf-8")
+              if name.endswith(".html"):
+                  def remove_injection(match):
+                      attributes, body = match.groups()
+                      known = (not re.search(r"\bsrc\s*=", attributes, re.IGNORECASE)
+                               and "window.__CF$cv$params" in body
+                               and "/cdn-cgi/challenge-platform/" in body
+                               and body.startswith("(function(){function c(){var b=a.contentDocument"))
+                      return "" if known else match.group(0)
+                  text = SCRIPT.sub(remove_injection, text)
+              text = text.replace("\r\n", "\n")
+              expected_lines, crlf_lines = RULES[name]
+              if "\r" in text or text.count("\n") != expected_lines:
+                  raise ValueError("Unexpected newline layout: " + name)
+              parts = text.split("\n")
+              repaired = ("".join(part + ("\r\n" if number in crlf_lines else "\n")
+                                  for number, part in enumerate(parts[:-1], 1)) + parts[-1]).encode("utf-8")
+              if len(repaired) != entry["bytes"] or hashlib.sha256(repaired).hexdigest() != entry["sha256"]:
+                  raise ValueError("Restored text does not match original size/SHA-256: " + name)
+              return repaired
+          
+          
+          def download(entry, staging_root):
+              if entry["path"] not in RULES:
+                  return ORIGINAL_DOWNLOAD(entry, staging_root)
+              target = BASE.safe_path(staging_root, entry["path"])
+              target.parent.mkdir(parents=True, exist_ok=True)
+              limit = entry["bytes"] + PADDING
+              url = BASE.SOURCE_ORIGIN + BASE.urllib.parse.quote(entry["path"], safe="/")
+              for attempt in range(BASE.RETRIES + 1):
+                  try:
+                      request = BASE.urllib.request.Request(url, headers={"User-Agent": "Amaurot-Pages-Importer/1", "Accept-Encoding": "identity"})
+                      with BASE.urllib.request.urlopen(request, timeout=90) as response:
+                          if response.status != 200 or BASE.urllib.parse.urlsplit(response.url).scheme != "https":
+                              raise ValueError("Unexpected HTTP response")
+                          length = response.headers.get("Content-Length")
+                          if length is not None and not 0 <= int(length) <= limit:
+                              raise ValueError("Text response exceeds allowed size")
+                          raw = response.read(limit + 1)
+                      if len(raw) > limit:
+                          raise ValueError("Text response exceeds allowed size")
+                      target.write_bytes(restore(entry, raw))
+                      if not BASE.matches(target, entry):
+                          raise ValueError("Saved text failed original size/SHA-256 verification")
+                      return target
+                  except Exception as error:
+                      if target.exists():
+                          target.unlink()
+                      if attempt == BASE.RETRIES:
+                          raise RuntimeError(f"Failed after {BASE.RETRIES + 1} attempts: {entry['path']}: {error}") from error
+                      print(f"Retry {attempt + 1}/{BASE.RETRIES}: {entry['path']}: {error}", file=sys.stderr, flush=True)
+                      BASE.time.sleep(2 ** attempt)
+          
+          
+          if __name__ == "__main__":
+              BASE.download = download
+              try:
+                  raise SystemExit(BASE.main())
+              except Exception as error:
+                  print(f"Import failed: {error}. Do not commit or deploy.", file=sys.stderr)
+                  raise SystemExit(1)
+          PY
             touch .nojekyll
             git add --all
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import verified Amaurot web game assets'
