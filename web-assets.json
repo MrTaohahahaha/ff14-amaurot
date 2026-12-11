@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "fbx": {
+    "assets/tempest-export/n4f6/n4f6.fbx": {
+      "parts": [
+        "assets/tempest-export/n4f6/n4f6.fbx.part001",
+        "assets/tempest-export/n4f6/n4f6.fbx.part002",
+        "assets/tempest-export/n4f6/n4f6.fbx.part003"
+      ],
+      "bytes": 47435040,
+      "sha256": "2a1aa668897aa29527cb7dfe2a9d6cd022aab5cf26c5ec092964a60417add61d",
+      "partBytes": [
+        16777216,
+        16777216,
+        13880608
+      ]
+    }
+  }
+}

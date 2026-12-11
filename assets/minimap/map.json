@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "title": "黑风海 · 亚马乌罗提",
+  "image": "assets/minimap/n4f600_m.png",
+  "width": 2048,
+  "height": 2048,
+  "transform": {
+    "pixelsPerWorldUnit": 1,
+    "offsetX": 1024,
+    "offsetZ": 1024
+  },
+  "orientation": {
+    "northWorld": [
+      0,
+      0,
+      -1
+    ],
+    "eastWorld": [
+      1,
+      0,
+      0
+    ],
+    "north": "up",
+    "worldAxes": "x,z",
+    "playerYawZero": "south"
+  },
+  "displayCoordinates": {
+    "sizeFactor": 100,
+    "offsetX": 0,
+    "offsetZ": 0,
+    "formula": "1 + 41 / (sizeFactor/100) * pixel / 2048; game display truncates to one decimal"
+  },
+  "markers": [
+    {
+      "id": "368.0",
+      "name": "诺弗兰特大陆坡",
+      "pixelX": 1268,
+      "pixelY": 390,
+      "x": 244,
+      "z": -634,
+      "kind": "region",
+      "placeNameId": 3192,
+      "iconId": 0,
+      "source": "MapMarker[368].0"
+    },
+    {
+      "id": "368.1",
+      "name": "卡利班深海峡",
+      "pixelX": 800,
+      "pixelY": 1090,
+      "x": -224,
+      "z": 66,
+      "kind": "region",
+      "placeNameId": 3193,
+      "iconId": 0,
+      "source": "MapMarker[368].1"
+    },
+    {
+      "id": "368.2",
+      "name": "亚马乌罗提",
+      "pixelX": 1100,
+      "pixelY": 1800,
+      "x": 76,
+      "z": 776,
+      "kind": "region",
+      "placeNameId": 3194,
+      "iconId": 0,
+      "source": "MapMarker[368].2"
+    },
+    {
+      "id": "368.3",
+      "name": "鳍人潮池",
+      "pixelX": 1585,
+      "pixelY": 825,
+      "x": 561,
+      "z": -199,
+      "kind": "aetheryte",
+      "placeNameId": 3195,
+      "iconId": 60453,
+      "aetheryteId": 147,
+      "source": "MapMarker[368].3"
+    },
+    {
+      "id": "368.4",
+      "name": "鳎沙地窖",
+      "pixelX": 505,
+      "pixelY": 225,
+      "x": -519,
+      "z": -799,
+      "kind": "place",
+      "placeNameId": 3196,
+      "iconId": 60442,
+      "source": "MapMarker[368].4"
+    },
+    {
+      "id": "368.5",
+      "name": "奇人工作室",
+      "pixelX": 1675,
+      "pixelY": 1215,
+      "x": 651,
+      "z": 191,
+      "kind": "place",
+      "placeNameId": 3197,
+      "iconId": 60442,
+      "source": "MapMarker[368].5"
+    },
+    {
+      "id": "368.6",
+      "name": "珍珠沙壶",
+      "pixelX": 1920,
+      "pixelY": 855,
+      "x": 896,
+      "z": -169,
+      "kind": "place",
+      "placeNameId": 3198,
+      "iconId": 60442,
+      "source": "MapMarker[368].6"
+    },
+    {
+      "id": "368.7",
+      "name": "陆人墓标",
+      "pixelX": 1830,
+      "pixelY": 286,
+      "x": 806,
+      "z": -738,
+      "kind": "place",
+      "placeNameId": 3199,
+      "iconId": 60442,
+      "source": "MapMarker[368].7"
+    },
+    {
+      "id": "368.8",
+      "name": "无主遗迹",
+      "pixelX": 1080,
+      "pixelY": 590,
+      "x": 56,
+      "z": -434,
+      "kind": "place",
+      "placeNameId": 3200,
+      "iconId": 60442,
+      "source": "MapMarker[368].8"
+    },
+    {
+      "id": "368.9",
+      "name": "尊紫洞",
+      "pixelX": 1635,
+      "pixelY": 1480,
+      "x": 611,
+      "z": 456,
+      "kind": "place",
+      "placeNameId": 3201,
+      "iconId": 60442,
+      "source": "MapMarker[368].9"
+    },
+    {
+      "id": "368.10",
+      "name": "卡利班古巢",
+      "pixelX": 340,
+      "pixelY": 702,
+      "x": -684,
+      "z": -322,
+      "kind": "place",
+      "placeNameId": 3202,
+      "iconId": 60442,
+      "source": "MapMarker[368].10"
+    },
+    {
+      "id": "368.11",
+      "name": "阿科拉塔",
+      "pixelX": 405,
+      "pixelY": 1075,
+      "x": -619,
+      "z": 51,
+      "kind": "place",
+      "placeNameId": 3203,
+      "iconId": 60442,
+      "source": "MapMarker[368].11"
+    },
+    {
+      "id": "368.12",
+      "name": "波利来赖塔官厅区",
+      "pixelX": 466,
+      "pixelY": 1424,
+      "x": -558,
+      "z": 400,
+      "kind": "place",
+      "placeNameId": 3204,
+      "iconId": 60442,
+      "source": "MapMarker[368].12"
+    },
+    {
+      "id": "368.13",
+      "name": "马克连萨斯广场",
+      "pixelX": 882,
+      "pixelY": 1242,
+      "x": -142,
+      "z": 218,
+      "kind": "aetheryte",
+      "placeNameId": 3205,
+      "iconId": 60453,
+      "aetheryteId": 148,
+      "source": "MapMarker[368].13"
+    },
+    {
+      "id": "368.14",
+      "name": "人民辩论馆",
+      "pixelX": 285,
+      "pixelY": 1530,
+      "x": -739,
+      "z": 506,
+      "kind": "place",
+      "placeNameId": 3206,
+      "iconId": 60442,
+      "source": "MapMarker[368].14"
+    },
+    {
+      "id": "368.15",
+      "name": "创造管理局",
+      "pixelX": 640,
+      "pixelY": 1300,
+      "x": -384,
+      "z": 276,
+      "kind": "place",
+      "placeNameId": 3207,
+      "iconId": 60442,
+      "source": "MapMarker[368].15"
+    },
+    {
+      "id": "368.16",
+      "name": "人民行政局",
+      "pixelX": 1020,
+      "pixelY": 1285,
+      "x": -4,
+      "z": 261,
+      "kind": "place",
+      "placeNameId": 3208,
+      "iconId": 60442,
+      "source": "MapMarker[368].16"
+    },
+    {
+      "id": "368.17",
+      "name": "人民秘书局",
+      "pixelX": 1340,
+      "pixelY": 1685,
+      "x": 316,
+      "z": 661,
+      "kind": "place",
+      "placeNameId": 3209,
+      "iconId": 60442,
+      "source": "MapMarker[368].17"
+    },
+    {
+      "id": "368.18",
+      "name": "国会议事堂",
+      "pixelX": 662,
+      "pixelY": 1740,
+      "x": -362,
+      "z": 716,
+      "kind": "place",
+      "placeNameId": 3210,
+      "iconId": 60442,
+      "source": "MapMarker[368].18"
+    },
+    {
+      "id": "368.19",
+      "name": "珂露西亚岛",
+      "pixelX": 1288,
+      "pixelY": 141,
+      "x": 264,
+      "z": -883,
+      "kind": "place",
+      "placeNameId": 2954,
+      "iconId": 60441,
+      "source": "MapMarker[368].19"
+    },
+    {
+      "id": "368.20",
+      "name": "亚马乌罗提",
+      "pixelX": 597,
+      "pixelY": 1882,
+      "x": -427,
+      "z": 858,
+      "kind": "entrance",
+      "placeNameId": 3194,
+      "iconId": 60414,
+      "source": "MapMarker[368].20"
+    },
+    {
+      "id": "368.23",
+      "name": "阿尼德罗学院",
+      "pixelX": 953,
+      "pixelY": 1609,
+      "x": -71,
+      "z": 585,
+      "kind": "entrance",
+      "placeNameId": 3007,
+      "iconId": 60414,
+      "source": "MapMarker[368].23"
+    },
+    {
+      "id": "368.28",
+      "name": "特林鸠罗的石架",
+      "pixelX": 1150,
+      "pixelY": 886,
+      "x": 126,
+      "z": -138,
+      "kind": "place",
+      "placeNameId": 3369,
+      "iconId": 60442,
+      "source": "MapMarker[368].28"
+    },
+    {
+      "id": "368.29",
+      "name": "被吞没的摩天楼",
+      "pixelX": 1302,
+      "pixelY": 1274,
+      "x": 278,
+      "z": 250,
+      "kind": "place",
+      "placeNameId": 3370,
+      "iconId": 60442,
+      "source": "MapMarker[368].29"
+    }
+  ],
+  "spawn": {
+    "world": [
+      -313.359,
+      -266.0001,
+      406.9482
+    ],
+    "pixel": [
+      710.6410000000001,
+      1430.9482
+    ]
+  },
+  "source": {
+    "clientVersion": "2026.11.25.0000.0000",
+    "territoryId": 818,
+    "mapId": 496,
+    "mapCode": "n4f6/00",
+    "mapMarkerRange": 368,
+    "sizeFactor": 100,
+    "worldOffsetX": 0,
+    "worldOffsetZ": 0,
+    "texture": "ui/map/n4f6/00/n4f600_m.tex",
+    "textureSha256": "25c323d1ad34c2c9375f7aaf85d7ee9eb31cc761678519b0da271b5768dcd285",
+    "pngSha256": "e4bd9366f21245d827b5248003011d6d486984ad05e25fe3f02bfe8180f4842a",
+    "placeNamesLanguage": "chs",
+    "formulaReference": "https://github.com/xivapi/ffxiv-datamining/blob/master/docs/MapCoordinates.md",
+    "displayCoordinateReference": "https://github.com/goatcorp/Dalamud/blob/master/Dalamud/Utility/MapUtil.cs"
+  },
+  "notes": [
+    "Original client texture contains Eorzean lettering; Chinese labels come from MapMarker and PlaceName.",
+    "Ordinary label anchors locate text on the original map, not building entrances.",
+    "World Y is altitude and does not affect this single-layer map."
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "races": [
+    {
+      "id": "hyur",
+      "name": "人族",
+      "male": "0101",
+      "female": "0201"
+    },
+    {
+      "id": "elezen",
+      "name": "精灵族",
+      "male": "0501",
+      "female": "0601"
+    },
+    {
+      "id": "miqote",
+      "name": "猫魅族",
+      "male": "0701",
+      "female": "0801"
+    },
+    {
+      "id": "lalafell",
+      "name": "拉拉菲尔族",
+      "male": "1101",
+      "female": "1201"
+    },
+    {
+      "id": "roegadyn",
+      "name": "鲁加族",
+      "male": "0901",
+      "female": "1001"
+    },
+    {
+      "id": "aura",
+      "name": "敖龙族",
+      "male": "1301",
+      "female": "1401"
+    },
+    {
+      "id": "hrothgar",
+      "name": "硌狮族",
+      "male": "1501",
+      "female": "1601"
+    },
+    {
+      "id": "viera",
+      "name": "维埃拉族",
+      "male": "1701",
+      "female": "1801"
+    }
+  ],
+  "people": [
+    {
+      "id": "0101",
+      "race": "hyur",
+      "raceName": "人族",
+      "gender": "male",
+      "name": "人族 · 男",
+      "baseURL": "assets/characters/avatars/c0101/"
+    },
+    {
+      "id": "0201",
+      "race": "hyur",
+      "raceName": "人族",
+      "gender": "female",
+      "name": "人族 · 女",
+      "baseURL": "assets/characters/avatars/c0201/"
+    },
+    {
+      "id": "0501",
+      "race": "elezen",
+      "raceName": "精灵族",
+      "gender": "male",
+      "name": "精灵族 · 男",
+      "baseURL": "assets/characters/avatars/c0501/"
+    },
+    {
+      "id": "0601",
+      "race": "elezen",
+      "raceName": "精灵族",
+      "gender": "female",
+      "name": "精灵族 · 女",
+      "baseURL": "assets/characters/avatars/c0601/"
+    },
+    {
+      "id": "0701",
+      "race": "miqote",
+      "raceName": "猫魅族",
+      "gender": "male",
+      "name": "猫魅族 · 男",
+      "baseURL": "assets/characters/avatars/c0701/"
+    },
+    {
+      "id": "0801",
+      "race": "miqote",
+      "raceName": "猫魅族",
+      "gender": "female",
+      "name": "猫魅族 · 女",
+      "baseURL": "assets/characters/avatars/c0801/"
+    },
+    {
+      "id": "1101",
+      "race": "lalafell",
+      "raceName": "拉拉菲尔族",
+      "gender": "male",
+      "name": "拉拉菲尔族 · 男",
+      "baseURL": "assets/characters/avatars/c1101/"
+    },
+    {
+      "id": "1201",
+      "race": "lalafell",
+      "raceName": "拉拉菲尔族",
+      "gender": "female",
+      "name": "拉拉菲尔族 · 女",
+      "baseURL": "assets/characters/avatars/c1201/"
+    },
+    {
+      "id": "0901",
+      "race": "roegadyn",
+      "raceName": "鲁加族",
+      "gender": "male",
+      "name": "鲁加族 · 男",
+      "baseURL": "assets/characters/avatars/c0901/"
+    },
+    {
+      "id": "1001",
+      "race": "roegadyn",
+      "raceName": "鲁加族",
+      "gender": "female",
+      "name": "鲁加族 · 女",
+      "baseURL": "assets/characters/avatars/c1001/"
+    },
+    {
+      "id": "1301",
+      "race": "aura",
+      "raceName": "敖龙族",
+      "gender": "male",
+      "name": "敖龙族 · 男",
+      "baseURL": "assets/characters/avatars/c1301/"
+    },
+    {
+      "id": "1401",
+      "race": "aura",
+      "raceName": "敖龙族",
+      "gender": "female",
+      "name": "敖龙族 · 女",
+      "baseURL": "assets/characters/avatars/c1401/"
+    },
+    {
+      "id": "1501",
+      "race": "hrothgar",
+      "raceName": "硌狮族",
+      "gender": "male",
+      "name": "硌狮族 · 男",
+      "baseURL": "assets/characters/avatars/c1501/"
+    },
+    {
+      "id": "1601",
+      "race": "hrothgar",
+      "raceName": "硌狮族",
+      "gender": "female",
+      "name": "硌狮族 · 女",
+      "baseURL": "assets/characters/avatars/c1601/"
+    },
+    {
+      "id": "1701",
+      "race": "viera",
+      "raceName": "维埃拉族",
+      "gender": "male",
+      "name": "维埃拉族 · 男",
+      "baseURL": "assets/characters/avatars/c1701/"
+    },
+    {
+      "id": "1801",
+      "race": "viera",
+      "raceName": "维埃拉族",
+      "gender": "female",
+      "name": "维埃拉族 · 女",
+      "baseURL": "assets/characters/avatars/c1801/"
+    }
+  ],
+  "outfits": [
+    {
+      "id": "cotton",
+      "name": "棉布长袍",
+      "description": "素朴的长袍与低调配件",
+      "sources": [
+        {
+          "id": 3062,
+          "name": "棉布长袍"
+        }
+      ]
+    },
+    {
+      "id": "scholar",
+      "name": "学士装束",
+      "description": "学士外衣、裙裤、手套与高靴",
+      "sources": [
+        {
+          "id": 3228,
+          "name": "学士外衣"
+        },
+        {
+          "id": 3466,
+          "name": "学士裙裤"
+        },
+        {
+          "id": 3689,
+          "name": "学士手套"
+        },
+        {
+          "id": 3897,
+          "name": "学士高靴"
+        }
+      ]
+    },
+    {
+      "id": "seminary",
+      "name": "神学院制服",
+      "description": "端正的制服搭配深色长裤",
+      "sources": [
+        {
+          "id": 17703,
+          "name": "神学院制服"
+        },
+        {
+          "id": 14980,
+          "name": "管家长裤"
+        },
+        {
+          "id": 14981,
+          "name": "管家礼鞋"
+        }
+      ]
+    },
+    {
+      "id": "traveler",
+      "name": "血盟旅行者",
+      "description": "外套、手套、软甲裤与长靴",
+      "sources": [
+        {
+          "id": 24595,
+          "name": "血盟旅行者外套"
+        },
+        {
+          "id": 24596,
+          "name": "血盟旅行者手套"
+        },
+        {
+          "id": 24597,
+          "name": "血盟旅行者软甲裤"
+        },
+        {
+          "id": 24598,
+          "name": "血盟旅行者长靴"
+        }
+      ]
+    },
+    {
+      "id": "formal",
+      "name": "管家燕尾服",
+      "description": "黑色燕尾服与正式手套、长裤、礼鞋",
+      "sources": [
+        {
+          "id": 14978,
+          "name": "管家燕尾服"
+        },
+        {
+          "id": 14979,
+          "name": "管家手套"
+        },
+        {
+          "id": 14980,
+          "name": "管家长裤"
+        },
+        {
+          "id": 14981,
+          "name": "管家礼鞋"
+        }
+      ]
+    }
+  ],
+  "defaultRace": "hyur",
+  "defaultGender": "male",
+  "defaultOutfit": "cotton"
+}

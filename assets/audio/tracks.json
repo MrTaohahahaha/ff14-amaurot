@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "defaultTrack": "neath-dark-waters",
+  "territory": {
+    "id": 818,
+    "code": "n4f6",
+    "defaultSituationId": 1265,
+    "defaultBgmId": 673,
+    "citySituationId": 1276,
+    "cityBgmId": 674,
+    "cityReference": "assets/tempest-export/n4f6/json/planmap.json; PlaceNameBlock 3194, BGM 1276"
+  },
+  "tracks": [
+    {
+      "id": "neath-dark-waters",
+      "title": "幽冥水底",
+      "originalTitle": "'Neath Dark Waters",
+      "file": "assets/audio/neath-dark-waters.ogg",
+      "mimeType": "audio/ogg",
+      "loop": true,
+      "loopStart": 12.311587301587302,
+      "loopEnd": 160.0038775510204,
+      "duration": 160.00390022675737,
+      "channels": 2,
+      "sampleRate": 44100,
+      "source": {
+        "type": "local-client",
+        "resource": "music/ex3/BGM_EX3_Field_Tem_Night.scd",
+        "sqpack": "ex3/0c0300.win32.dat0",
+        "bgmId": 674,
+        "bgmSituationId": 1276,
+        "orchestrionId": 341,
+        "orchestrionPath": "music/ffxiv/Orchestrion/BGM_ORCH_351.scd",
+        "titleVerifiedBy": "Orchestrion and OrchestrionPath; matching sample count and loop points"
+      },
+      "validation": {
+        "codec": "vorbis",
+        "channels": 2,
+        "sampleRate": 44100,
+        "samples": 7056172,
+        "duration": 160.00390022675737,
+        "pages": 10377,
+        "allPageCRCsValid": true,
+        "vendor": "Xiph.Org libVorbis I 20090709",
+        "comments": {
+          "LOOPSTART": "542941",
+          "LOOPEND": "7056171"
+        },
+        "bytes": 3681247,
+        "sha256": "652381c80402e90a99c9112fb55c6856a0d3b6749c22b4309daa040baf15e2fe"
+      }
+    },
+    {
+      "id": "tomorrow-and-tomorrow",
+      "title": "明日与未来",
+      "originalTitle": "Tomorrow and Tomorrow",
+      "file": "assets/audio/tomorrow-and-tomorrow.ogg",
+      "mimeType": "audio/ogg",
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 261.8281859410431,
+      "duration": 261.82820861678005,
+      "channels": 2,
+      "sampleRate": 44100,
+      "source": {
+        "type": "local-client",
+        "resource": "music/ex3/BGM_EX3_Event_01.scd",
+        "sqpack": "ex3/0c0300.win32.dat0",
+        "bgmId": 646,
+        "bgmSituationId": null,
+        "orchestrionId": 316,
+        "orchestrionPath": "music/ffxiv/Orchestrion/BGM_ORCH_328.scd",
+        "titleVerifiedBy": "Orchestrion and OrchestrionPath; matching sample count and loop points"
+      },
+      "validation": {
+        "codec": "vorbis",
+        "channels": 2,
+        "sampleRate": 44100,
+        "samples": 11546624,
+        "duration": 261.82820861678005,
+        "pages": 11478,
+        "allPageCRCsValid": true,
+        "vendor": "Xiph.Org libVorbis I 20090709",
+        "comments": {
+          "LOOPSTART": "0",
+          "LOOPEND": "11546623"
+        },
+        "bytes": 4859368,
+        "sha256": "69b82d7f7e0d8cb7e29741e23a4fa6243681169eb515bfb6ebb375440888863c"
+      }
+    }
+  ]
+}

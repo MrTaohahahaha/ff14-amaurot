@@ -1,0 +1,1282 @@
+[
+  {
+    "id": 7823544,
+    "npcId": 1027780,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -81.69843,
+      -274.3316,
+      624.0485
+    ],
+    "rotation": [
+      3.1415927,
+      -1.2062067,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7823545,
+    "npcId": 1027781,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -313.359,
+      -266.0001,
+      406.9482
+    ],
+    "rotation": [
+      1.0634277e-14,
+      1.1413466,
+      8.6292e-15
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7823546,
+    "npcId": 1027782,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -612.8654,
+      -250.906,
+      426.8232
+    ],
+    "rotation": [
+      3.1415927,
+      -0.6505539,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7823547,
+    "npcId": 1027783,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -732.5441,
+      -245.368,
+      526.455
+    ],
+    "rotation": [
+      3.1415927,
+      1.1119471,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7823548,
+    "npcId": 1027784,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -596.3757,
+      -288.0751,
+      202.8087
+    ],
+    "rotation": [
+      0,
+      1.0562478,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7823549,
+    "npcId": 1027785,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -592.462,
+      -288.0751,
+      205.0659
+    ],
+    "rotation": [
+      -3.1415927,
+      -1.0592299,
+      -3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7823550,
+    "npcId": 1027786,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -598.8686,
+      -266.7697,
+      327.3736
+    ],
+    "rotation": [
+      0,
+      0.34366477,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7961885,
+    "npcId": 1028046,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -133.196,
+      -281.1093,
+      277.5768
+    ],
+    "rotation": [
+      3.1415927,
+      0.8633525,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7961886,
+    "npcId": 1028047,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -161.8525,
+      -266.0411,
+      416.495
+    ],
+    "rotation": [
+      3.1415927,
+      0.27103934,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7961887,
+    "npcId": 1028048,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -134.5083,
+      -281.1169,
+      274.7081
+    ],
+    "rotation": [
+      3.1415927,
+      1.4715893,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7961888,
+    "npcId": 1028049,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -161.8525,
+      -266.0411,
+      416.495
+    ],
+    "rotation": [
+      0,
+      0.24031107,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7961889,
+    "npcId": 1028050,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -311.2934,
+      -229.1862,
+      637.8563
+    ],
+    "rotation": [
+      -3.1415927,
+      0.35572082,
+      -3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8004873,
+    "npcId": 1028057,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -88.02929,
+      -274.3316,
+      601.2206
+    ],
+    "rotation": [
+      0,
+      -1.46924,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8004874,
+    "npcId": 1028058,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -92.39343,
+      -274.3316,
+      601.5564
+    ],
+    "rotation": [
+      3.1415927,
+      1.399683,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8017702,
+    "npcId": 1031282,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -740.322,
+      -245.3803,
+      478.0498
+    ],
+    "rotation": [
+      0,
+      0.45181203,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8017737,
+    "npcId": 1031283,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -485.6878,
+      -250.906,
+      416.601
+    ],
+    "rotation": [
+      -3.1415927,
+      1.2148577,
+      -3.1415927
+    ],
+    "scale": 2.200000047683716,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8017739,
+    "npcId": 1031284,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -482.5053,
+      -250.906,
+      413.6954
+    ],
+    "rotation": [
+      0,
+      -0.70703363,
+      0
+    ],
+    "scale": 1.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8017740,
+    "npcId": 1031285,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -161.8525,
+      -266.0411,
+      416.495
+    ],
+    "rotation": [
+      0,
+      -0.91517735,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8017741,
+    "npcId": 1031286,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -616.3452,
+      -250.906,
+      427.7304
+    ],
+    "rotation": [
+      3.1415927,
+      -0.03589748,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8024757,
+    "npcId": 1031329,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -10.20939,
+      -276.906,
+      248.0061
+    ],
+    "rotation": [
+      3.1415927,
+      -0.5889265,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8024758,
+    "npcId": 1031330,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -12.13619,
+      -276.906,
+      244.31
+    ],
+    "rotation": [
+      0,
+      0.54614234,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8024759,
+    "npcId": 1031331,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -289.9162,
+      -244.7375,
+      541.4781
+    ],
+    "rotation": [
+      -3.1415927,
+      0.061343405,
+      -3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8024760,
+    "npcId": 1031332,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -240.535,
+      -266.0106,
+      442.8913
+    ],
+    "rotation": [
+      3.1415927,
+      0.3981545,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8024761,
+    "npcId": 1031333,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -223.1938,
+      -266.0001,
+      428.275
+    ],
+    "rotation": [
+      3.1415927,
+      -0.38807237,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 8024762,
+    "npcId": 1031334,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -224.8722,
+      -265.8501,
+      424.1245
+    ],
+    "rotation": [
+      0,
+      0.4310068,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002"
+  },
+  {
+    "id": 7823536,
+    "npcId": 1027772,
+    "name": "人民行政局接待员",
+    "position": [
+      5.391133,
+      -276.906,
+      271.6175
+    ],
+    "rotation": [
+      -3.1415927,
+      -1.1463473,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7823537,
+    "npcId": 1027773,
+    "name": "人民秘书局接待员",
+    "position": [
+      316.4667,
+      -274.1735,
+      653.6573
+    ],
+    "rotation": [
+      0,
+      -0.42648324,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7823538,
+    "npcId": 1027774,
+    "name": "热心的亚马乌罗提市民",
+    "position": [
+      -365.5799,
+      -260.1766,
+      276.9512
+    ],
+    "rotation": [
+      0,
+      1.1374032,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7823539,
+    "npcId": 1027775,
+    "name": "创造管理局公务员",
+    "position": [
+      -390.8513,
+      -260.1766,
+      308.4806
+    ],
+    "rotation": [
+      -1.234532e-7,
+      0.78401244,
+      -8.8090063e-10
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7823540,
+    "npcId": 1027776,
+    "name": "耿直的亚马乌罗提市民",
+    "position": [
+      -286.9941,
+      -244.7375,
+      542.8052
+    ],
+    "rotation": [
+      3.1415927,
+      0.37968785,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7823541,
+    "npcId": 1027777,
+    "name": "理念筹备负责人",
+    "position": [
+      -355.2331,
+      -260.1766,
+      278.6911
+    ],
+    "rotation": [
+      0,
+      -1.087895,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7823542,
+    "npcId": 1027778,
+    "name": "坦率的亚马乌罗提市民",
+    "position": [
+      -713.2594,
+      -245.368,
+      498.5017
+    ],
+    "rotation": [
+      -3.1415894,
+      1.5520213,
+      -3.1415894
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7823543,
+    "npcId": 1027779,
+    "name": "人民辩论馆公务员",
+    "position": [
+      -720.473,
+      -245.368,
+      544.0091
+    ],
+    "rotation": [
+      -3.1415927,
+      -0.4209221,
+      -3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7961883,
+    "npcId": 1028045,
+    "name": "善辩的亚马乌罗提市民",
+    "position": [
+      -129.4287,
+      -281.1093,
+      274.5725
+    ],
+    "rotation": [
+      0,
+      -1.0153435,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7978663,
+    "npcId": 1027961,
+    "name": "杂货商",
+    "position": [
+      15.91554,
+      -276.906,
+      246.2575
+    ],
+    "rotation": [
+      3.1415927,
+      -1.128164,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7978664,
+    "npcId": 1027962,
+    "name": "修理工",
+    "position": [
+      -6.226159,
+      -276.906,
+      296.7028
+    ],
+    "rotation": [
+      3.1415927,
+      -1.2276033,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7978665,
+    "npcId": 1027963,
+    "name": "学院研究员",
+    "position": [
+      -89.95197,
+      -274.3316,
+      597.7416
+    ],
+    "rotation": [
+      0,
+      -0.4447174,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 8004872,
+    "npcId": 1028056,
+    "name": "学院职员",
+    "position": [
+      -68.34521,
+      -274.3316,
+      579.3434
+    ],
+    "rotation": [
+      0,
+      -0.4254935,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:PUB_ENPC_002_HANDLER"
+  },
+  {
+    "id": 7952519,
+    "npcId": 1030551,
+    "name": "人民辩论馆的古代人",
+    "position": [
+      -703.6038,
+      -245.3803,
+      509.1675
+    ],
+    "rotation": [
+      3.1415927,
+      0.21691878,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf109"
+  },
+  {
+    "id": 7952520,
+    "npcId": 1030552,
+    "name": "行在街上的古代人",
+    "position": [
+      -494.1533,
+      -250.896,
+      365.7403
+    ],
+    "rotation": [
+      0,
+      0.24084061,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf109"
+  },
+  {
+    "id": 7952521,
+    "npcId": 1030553,
+    "name": "创造管理局的古代人",
+    "position": [
+      -364.2666,
+      -260.1766,
+      291.0984
+    ],
+    "rotation": [
+      3.1415927,
+      0.645091,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf109"
+  },
+  {
+    "id": 7935548,
+    "npcId": 1030347,
+    "name": "亚马乌罗提市民",
+    "position": [
+      292.8053,
+      -274.1735,
+      674.3114
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935549,
+    "npcId": 1030348,
+    "name": "亚马乌罗提市民",
+    "position": [
+      296.5451,
+      -274.1735,
+      675.9257
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935550,
+    "npcId": 1030349,
+    "name": "亚马乌罗提市民",
+    "position": [
+      314.168,
+      -274.1735,
+      683.8329
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935551,
+    "npcId": 1030350,
+    "name": "亚马乌罗提市民",
+    "position": [
+      317.9617,
+      -274.1735,
+      685.4689
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935552,
+    "npcId": 1030351,
+    "name": "亚马乌罗提市民",
+    "position": [
+      324.3726,
+      -274.1735,
+      688.2741
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935553,
+    "npcId": 1030352,
+    "name": "亚马乌罗提市民",
+    "position": [
+      328.1176,
+      -274.1735,
+      689.9955
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935554,
+    "npcId": 1030353,
+    "name": "亚马乌罗提市民",
+    "position": [
+      278.6927,
+      -274.1735,
+      677.8998
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935555,
+    "npcId": 1030354,
+    "name": "亚马乌罗提市民",
+    "position": [
+      282.3548,
+      -274.1735,
+      679.5784
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935556,
+    "npcId": 1030355,
+    "name": "亚马乌罗提市民",
+    "position": [
+      289.2268,
+      -274.1735,
+      682.5891
+    ],
+    "rotation": [
+      3.1415927,
+      0.36828977,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935557,
+    "npcId": 1030356,
+    "name": "亚马乌罗提市民",
+    "position": [
+      292.8968,
+      -274.1735,
+      684.1992
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935558,
+    "npcId": 1030357,
+    "name": "亚马乌罗提市民",
+    "position": [
+      310.4546,
+      -274.1735,
+      692.0513
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935559,
+    "npcId": 1030358,
+    "name": "亚马乌罗提市民",
+    "position": [
+      314.362,
+      -274.1735,
+      693.8363
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935560,
+    "npcId": 1030359,
+    "name": "亚马乌罗提市民",
+    "position": [
+      320.8434,
+      -274.1735,
+      696.7276
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7935561,
+    "npcId": 1030360,
+    "name": "亚马乌罗提市民",
+    "position": [
+      324.4445,
+      -274.1735,
+      698.3452
+    ],
+    "rotation": [
+      3.1415927,
+      0.41887885,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf110"
+  },
+  {
+    "id": 7952549,
+    "npcId": 1030562,
+    "name": "议事堂管理员",
+    "position": [
+      -356.8595,
+      -229.0648,
+      700.3578
+    ],
+    "rotation": [
+      3.1415927,
+      0.4138247,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf111"
+  },
+  {
+    "id": 7952764,
+    "npcId": 1030575,
+    "name": "议事堂管理员",
+    "position": [
+      -422.8578,
+      -229.0648,
+      859.4847
+    ],
+    "rotation": [
+      3.1415927,
+      0.41786778,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKmf111"
+  },
+  {
+    "id": 7944288,
+    "npcId": 1030473,
+    "name": "冷静的亚马乌罗提市民",
+    "position": [
+      -410.1718,
+      -260.1766,
+      256.1163
+    ],
+    "rotation": [
+      0,
+      0.10203544,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKzk001"
+  },
+  {
+    "id": 7944290,
+    "npcId": 1030474,
+    "name": "神色不安的亚马乌罗提市民",
+    "position": [
+      -390.9008,
+      -260.1766,
+      284.9608
+    ],
+    "rotation": [
+      0,
+      -1.1158171,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKzk001"
+  },
+  {
+    "id": 7944324,
+    "npcId": 1030475,
+    "name": "喜欢辩论的亚马乌罗提市民",
+    "position": [
+      -627.7711,
+      -250.9346,
+      550.6533
+    ],
+    "rotation": [
+      4.7177803e-8,
+      -0.76010877,
+      -5.4684627e-8
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKzk002"
+  },
+  {
+    "id": 7944325,
+    "npcId": 1030476,
+    "name": "喜欢辩论的亚马乌罗提市民",
+    "position": [
+      -709.5487,
+      -245.3803,
+      495.3636
+    ],
+    "rotation": [
+      0,
+      -0.8462157,
+      0
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKzk002"
+  },
+  {
+    "id": 7944341,
+    "npcId": 1030481,
+    "name": "亚马乌罗提市民",
+    "position": [
+      -631.2889,
+      -250.9346,
+      553.7643
+    ],
+    "rotation": [
+      -3.1415927,
+      0.5925947,
+      -3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKzk002"
+  },
+  {
+    "id": 7944345,
+    "npcId": 1030477,
+    "name": "爱操心的亚马乌罗提市民",
+    "position": [
+      -594.6593,
+      -266.804,
+      338.7045
+    ],
+    "rotation": [
+      3.1415927,
+      -0.27379853,
+      3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKzk003"
+  },
+  {
+    "id": 7944348,
+    "npcId": 1030478,
+    "name": "温柔的亚马乌罗提市民",
+    "position": [
+      -654.3381,
+      -250.896,
+      475.7784
+    ],
+    "rotation": [
+      -3.1415927,
+      1.2606187,
+      -3.1415927
+    ],
+    "scale": 2.5,
+    "modelChara": 2713,
+    "moveAi": 1,
+    "wanderingRange": 6,
+    "source": "planevent:QST_LucKzk003"
+  }
+]
