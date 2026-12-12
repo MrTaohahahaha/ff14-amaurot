@@ -37,6 +37,7 @@
     return new T.AnimationClip(name, data.duration, tracks);
   }
   function makeAudio(record) {
+    const nativeSnap = window.NativeFingerSnap;
     let context, master, analyser, volume = .55, muted = false;
     const active = new Set(), scheduled = { snap: 0, crystal: 0, swell: 0, arrival: 0 }, samples = new Float32Array(256);
     function ensure() {
@@ -51,6 +52,7 @@
         // Called synchronously from start(), before its first await: retain the
         // click's user activation instead of relying on autoplay permission.
         if (context.state === 'suspended') context.resume().catch(() => {});
+        nativeSnap?.prepare(context).catch(e => record('audio-load-error', { kind: 'snap', message: e.message }));
         return true;
       } catch (e) { record('audio-unavailable', { message: e.message }); return false; }
     }
@@ -78,7 +80,13 @@
     function play(kind) {
       if (!context || context.state !== 'running') { record('audio-skipped', { kind, state: context?.state || 'uninitialized' }); return; }
       const at = context.currentTime;
-      if (kind === 'snap') { noise(at, .075, 2600, 1.15, .001); tone(at, 190, .032, .11, 'triangle'); }
+      if (kind === 'snap') {
+        if (muted || volume === 0) { record('audio-skipped', { kind, reason: muted ? 'muted' : 'zero-volume' }); return; }
+        const buffer = nativeSnap?.getBuffer(context);
+        if (!buffer) { record('audio-skipped', { kind, reason: nativeSnap?.getLoadError(context) || 'sample-loading' }); return; }
+        const node = context.createBufferSource(), gain = context.createGain(); node.buffer = buffer; gain.gain.value = 1; gain.connect(master);
+        source(node, gain, at, at + buffer.duration);
+      }
       if (kind === 'crystal') { [880, 1320, 1760, 2640].forEach((hz, i) => tone(at + i * .045, hz, .95 - i * .1, .09 / (1 + i * .4))); }
       if (kind === 'swell') { noise(at, .68, 1400, .32, .17); tone(at, 220, .65, .075); tone(at + .08, 330, .55, .07); }
       if (kind === 'arrival') { noise(at, .36, 800, .25, .018); [440, 660, 880, 1320].forEach((hz, i) => tone(at, hz, .8, .075 / (1 + i * .5))); }
@@ -87,14 +95,15 @@
     function sync() { if (master) master.gain.setValueAtTime(muted ? 0 : volume, context.currentTime); }
     return {
       ensure, play,
+      prepareSnap() { if (!nativeSnap) return Promise.reject(Error('原版响指音效模块尚未载入')); return nativeSnap.prepare(context); },
       setVolume(v) { volume = clamp(Number.isFinite(Number(v)) ? Number(v) : .55, 0, 1); sync(); },
       setMuted(v) { muted = !!v; sync(); },
       stop() { for (const node of active) { try { node.stop(); } catch (_) {} } },
       diagnostics() {
         let peak = 0, sum = 0; if (analyser) { analyser.getFloatTimeDomainData(samples); for (const x of samples) { peak = Math.max(peak, Math.abs(x)); sum += x * x; } }
-        return { state: context?.state || 'uninitialized', volume, muted, scheduled: { ...scheduled }, activeSources: active.size, peak, rms: Math.sqrt(sum / samples.length) };
+        return { state: context?.state || 'uninitialized', volume, muted, scheduled: { ...scheduled }, activeSources: active.size, peak, rms: Math.sqrt(sum / samples.length), snapSample: nativeSnap?.diagnostics(context) || null };
       },
-      dispose() { this.stop(); master?.disconnect(); analyser?.disconnect(); context?.close().catch(() => {}); }
+      dispose() { this.stop(); master?.disconnect(); analyser?.disconnect(); context?.close().catch(() => {}); nativeSnap?.release(context); }
     };
   }
   function glowTexture() {
@@ -156,7 +165,7 @@
       state = { type, phase: 'loading', time: 0, avatar, race: avatar?.pack.race, committed: false, originalVisible: avatar?.root.visible, hidden: false, fired: new Set() };
       report('正在准备动作…');
       try {
-        const motions = await prepare(avatar);
+        const [motions] = await Promise.all([prepare(avatar), type === 'find' ? audio.prepareSnap() : Promise.resolve()]);
         if (!state || generation !== token || disposed) return false;
         if (getAvatar() !== avatar || options.canStart?.(type) === false) { finish(true); return false; }
         const hand = avatar.bonesByName.get('j_te_r'); if (!hand) throw Error('人物缺少右手骨骼');
@@ -214,7 +223,7 @@
     const controller = {
       ready: null, start, update, prepare, cancel() { finish(true); }, isBusy: () => !!state,
       setVolume: v => audio.setVolume(v), setMuted: v => audio.setMuted(v),
-      diagnostics() { return { busy: !!state, type: state?.type || null, phase: state?.phase || 'idle', time: state?.time || 0, race: state?.race || getAvatar()?.pack.race, snapTime: state?.snapTime, commitTime: state?.commitTime, duration: state?.duration, handBone: state?.hand?.name || null, crystalVisible: crystal.visible, crystalWorld: crystal.visible ? crystal.getWorldPosition(world).toArray() : null, events: events.map(e => ({ ...e })), audio: audio.diagnostics(), source: { crystal: original.source, variant: original.variant, effects: 'locally synthesized', snap: 'emote_sp/sp21', summon: 'event/event_take_look' } }; },
+      diagnostics() { return { busy: !!state, type: state?.type || null, phase: state?.phase || 'idle', time: state?.time || 0, race: state?.race || getAvatar()?.pack.race, snapTime: state?.snapTime, commitTime: state?.commitTime, duration: state?.duration, handBone: state?.hand?.name || null, crystalVisible: crystal.visible, crystalWorld: crystal.visible ? crystal.getWorldPosition(world).toArray() : null, events: events.map(e => ({ ...e })), audio: audio.diagnostics(), source: { crystal: original.source, variant: original.variant, effects: 'native client snap; locally synthesized crystal effects', snapSound: window.NativeFingerSnap?.source || null, snap: 'emote_sp/sp21', summon: 'event/event_take_look' } }; },
       dispose() { if (disposed) return; finish(true); disposed = true; audio.dispose(); fx.removeFromParent(); crystal.removeFromParent(); crystal.children.forEach(mesh => mesh.geometry.dispose()); crystalMaterial.dispose(); map.dispose(); ring.geometry.dispose(); ringMaterial.dispose(); particleGeometry.dispose(); particleMaterial.dispose(); handGlow.material.dispose(); destinationGlow.material.dispose(); glowMat.dispose(); texture.dispose(); }
     };
     controller.ready = prepare().then(() => controller); await controller.ready; return controller;

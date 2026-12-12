@@ -155,6 +155,7 @@
   }
   function prepare() {
     if (!prepared) {
+      loadTexturePreviews();
       const textureMap = new URL(location.href).searchParams.get('textures') === 'original' ? 'asset-map.json' : 'asset-map-fast.json';
       prepared = Promise.all([getJSON(textureMap), getJSON('web-assets.json')]).then(([mapping, manifest]) => {
         THREE.DefaultLoadingManager.setURLModifier(url => {
@@ -213,48 +214,193 @@
       return loader.parse(output.buffer, url.slice(0, url.lastIndexOf('/') + 1));
     } finally { signal?.removeEventListener('abort', abort); }
   }
-  // Bound native image requests while preserving TextureLoader and manager APIs.
-  if (THREE.TextureLoader && THREE.Texture) THREE.TextureLoader.prototype.load = function (url, onLoad, onProgress, onError) {
-    const texture = new THREE.Texture(), manager = this.manager, crossOrigin = this.crossOrigin;
-    const resolved = manager.resolveURL((this.path || '') + (url || ''));
-    let settled = false, current, timer, count = 0, cleanup = () => {};
-    manager.itemStart(resolved);
-    const finish = (error, image) => {
-      if (settled) return;
-      settled = true; clearTimeout(timer); cleanup(); lifetime.signal.removeEventListener('abort', cancel);
-      try {
-        if (error) {
-          manager.itemError(resolved); emit('amaurot:asset-warning', { stage: '贴图下载', resource: resolved, message: error.message }); onError?.(error);
-        } else {
-          THREE.Cache?.add(resolved, image); texture.image = image; texture.needsUpdate = true; onLoad?.(texture);
-        }
-      } finally { manager.itemEnd(resolved); }
-    };
-    const cancel = () => { const image = current; current = null; finish(abortError()); image?.removeAttribute('src'); };
-    const start = () => {
-      if (settled) return;
-      count++; current = document.createElementNS('http://www.w3.org/1999/xhtml', 'img');
-      const image = current;
-      const loaded = () => { if (current === image) finish(null, image); };
-      const failed = () => {
-        if (settled || current !== image) return;
-        clearTimeout(timer); cleanup(); current = null; image.removeAttribute('src');
-        if (count < 2 && !lifetime.signal.aborted) timer = setTimeout(start, 500);
-        else finish(failure('贴图下载', resolved, '图片请求失败或超过 45 秒，请检查网络后重试'));
-      };
-      cleanup = () => { image.removeEventListener('load', loaded); image.removeEventListener('error', failed); };
-      image.addEventListener('load', loaded); image.addEventListener('error', failed);
-      if (!resolved.startsWith('data:') && crossOrigin !== undefined) image.crossOrigin = crossOrigin;
-      timer = setTimeout(failed, IMAGE_MS); image.src = resolved;
-    };
-    lifetime.signal.addEventListener('abort', cancel, { once: true });
-    if (lifetime.signal.aborted) cancel();
-    else {
-      const cached = THREE.Cache?.get(resolved);
-      if (cached !== undefined) timer = setTimeout(() => finish(null, cached), 0);
-      else start();
+  // Images share a small queue. Queued time is never counted as network time.
+  // A missing texture is recoverable, including CharacterRuntime.loadAsync:
+  // resolve it once with a matching miniature and later update the same Texture.
+  const IMAGE_CONCURRENCY = 6, textureJobs = new Map(), foregroundImages = [], backgroundImages = [];
+  let activeImages = 0, activeBackground = 0, recoveredImages = 0, previewsTask, previewMap = {};
+  function relativeAsset(url) {
+    const resolved = new URL(url, base);
+    return resolved.origin === base.origin && resolved.pathname.startsWith(base.pathname)
+      ? decodeURIComponent(resolved.pathname.slice(base.pathname.length)) : null;
+  }
+  function loadTexturePreviews() {
+    if (!previewsTask) {
+      const controller = new AbortController(), abort = () => controller.abort();
+      lifetime.signal.addEventListener('abort', abort, { once: true });
+      const timer = setTimeout(abort, 15000);
+      if (lifetime.signal.aborted) abort();
+      // Optional and deliberately outside prepare's critical path. A broken
+      // preview bundle must never become another reason the city cannot start.
+      previewsTask = nativeFetch(new URL('texture-fallbacks.json', base), { signal: controller.signal })
+        .then(response => response.ok ? response.json() : null)
+        .then(data => { if (data?.version === 1 && data.images && typeof data.images === 'object') previewMap = data.images; return previewMap; })
+        .catch(() => previewMap).finally(() => { clearTimeout(timer); lifetime.signal.removeEventListener('abort', abort); });
     }
+    return previewsTask;
+  }
+  function textureDiagnostics() {
+    const jobs = [...textureJobs.values()];
+    return { concurrency: IMAGE_CONCURRENCY, active: activeImages, pending: jobs.filter(job => !job.delivered).length,
+      degraded: jobs.filter(job => job.degraded).length, recovered: recoveredImages,
+      failed: jobs.filter(job => job.state === 'failed').length,
+      items: jobs.map(job => ({ url: job.url, state: job.state, attempts: job.attempts, backgroundAttempts: job.backgroundAttempts, preview: job.previewKind || null })) };
+  }
+  function textureStatus() { emit('amaurot:texture-status', textureDiagnostics()); }
+  function callbackError(error) { setTimeout(() => { throw error; }, 0); }
+  function deliverTexture(subscriber, image, error) {
+    if (subscriber.ended) return;
+    subscriber.ended = true;
+    try {
+      if (error) subscriber.onError?.(error);
+      else { subscriber.texture.image = image; subscriber.texture.needsUpdate = true; subscriber.onLoad?.(subscriber.texture); }
+    } catch (error) { callbackError(error); }
+    finally { subscriber.manager.itemEnd(subscriber.url); }
+  }
+  function neutralPreview(job) {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 2;
+    const context = canvas.getContext('2d');
+    // Black is neutral for additive window/light masks; opaque middle gray is
+    // a readable last resort for diffuse maps if even the miniature is absent.
+    context.fillStyle = /\/lighting\//.test(job.originalURL) ? '#000000' : '#aaa79f';
+    context.fillRect(0, 0, 2, 2); job.previewKind = 'neutral'; return canvas;
+  }
+  async function texturePreview(job) {
+    await loadTexturePreviews();
+    if (job.cancelled || lifetime.signal.aborted) return null;
+    const value = previewMap[relativeAsset(job.originalURL)] || previewMap[relativeAsset(job.url)];
+    if (typeof value !== 'string' || !value.startsWith('data:image/png;base64,') || value.length > 20000) return neutralPreview(job);
+    return new Promise(resolve => {
+      const image = document.createElementNS('http://www.w3.org/1999/xhtml', 'img');
+      let done = false;
+      const finish = success => {
+        if (done) return; done = true; clearTimeout(timer);
+        image.removeEventListener('load', loaded); image.removeEventListener('error', failed);
+        job.previewCancel = null;
+        if (job.cancelled || lifetime.signal.aborted) { image.removeAttribute('src'); resolve(null); }
+        else if (success) { job.previewKind = 'thumbnail'; resolve(image); }
+        else { image.removeAttribute('src'); resolve(neutralPreview(job)); }
+      };
+      const loaded = () => finish(true), failed = () => finish(false), timer = setTimeout(failed, 3000);
+      job.previewCancel = failed;
+      image.addEventListener('load', loaded); image.addEventListener('error', failed); image.src = value;
+    });
+  }
+  function releaseJob(job) {
+    clearTimeout(job.retryTimer); job.retryTimer = null; job.cancelled = true;
+    job.previewCancel?.(); job.stopImage?.(); textureJobs.delete(job.url);
+    for (const subscriber of job.subscribers) subscriber.texture.removeEventListener?.('dispose', subscriber.dispose);
+    job.subscribers.clear();
+  }
+  function completeImage(job, image) {
+    if (job.cancelled || lifetime.signal.aborted) return;
+    THREE.Cache?.add(job.url, image);
+    if (job.degraded) recoveredImages++;
+    for (const subscriber of job.subscribers) {
+      if (!subscriber.ended) deliverTexture(subscriber, image);
+      else { subscriber.texture.image = image; subscriber.texture.needsUpdate = true; }
+    }
+    releaseJob(job); textureStatus();
+  }
+  function queueImage(job, background = false, manual = false) {
+    if (job.cancelled || lifetime.signal.aborted || job.queued || job.inFlight) return false;
+    job.queued = true; job.background = background; job.manual = manual; job.state = background ? 'retry-queued' : 'queued';
+    (background ? backgroundImages : foregroundImages).push(job); textureStatus(); pumpImages(); return true;
+  }
+  function delayedImage(job, delay) {
+    job.state = 'waiting-retry'; job.retryTimer = setTimeout(() => { job.retryTimer = null; queueImage(job, true); }, delay);
+  }
+  function imageFailed(job) {
+    if (job.cancelled || lifetime.signal.aborted) return;
+    if (!job.delivered) {
+      job.degraded = true; job.state = 'preparing-preview'; textureStatus();
+      texturePreview(job).then(image => {
+        if (!image || job.cancelled || lifetime.signal.aborted) return;
+        job.previewImage = image; job.delivered = true;
+        for (const subscriber of job.subscribers) deliverTexture(subscriber, image);
+        // No manager.itemError or onError here: missing images are degraded
+        // visuals, not a fatal model/scene failure. Report a separate status.
+        emit('amaurot:asset-warning', { stage: '贴图下载', resource: job.url, recoverable: true, message: '暂用低清贴图，正在后台补载' });
+        delayedImage(job, 5000); textureStatus();
+      });
+    } else {
+      if (!job.manual && job.backgroundAttempts < 2) delayedImage(job, 15000);
+      else job.state = 'failed';
+      textureStatus();
+    }
+  }
+  function startImage(job) {
+    job.queued = false; job.inFlight = true; job.state = job.background ? 'retrying' : 'loading';
+    activeImages++; if (job.background) { activeBackground++; if (!job.manual) job.backgroundAttempts++; }
+    job.attempts++;
+    const image = document.createElementNS('http://www.w3.org/1999/xhtml', 'img');
+    let settled = false;
+    const stop = removeSource => {
+      if (settled) return false; settled = true; clearTimeout(timer);
+      image.removeEventListener('load', loaded); image.removeEventListener('error', failed);
+      job.inFlight = false; job.stopImage = null; activeImages--; if (job.background) activeBackground--;
+      if (removeSource) image.removeAttribute('src'); return true;
+    };
+    const loaded = () => { if (stop(false)) { completeImage(job, image); pumpImages(); } };
+    const failed = () => { if (stop(true)) { imageFailed(job); pumpImages(); } };
+    const timer = setTimeout(failed, IMAGE_MS);
+    job.stopImage = () => stop(true);
+    image.addEventListener('load', loaded); image.addEventListener('error', failed);
+    if (!job.url.startsWith('data:') && job.crossOrigin !== undefined) image.crossOrigin = job.crossOrigin;
+    image.src = job.url; textureStatus();
+  }
+  function pumpImages() {
+    if (lifetime.signal.aborted) return;
+    // Character/ritual images unblock loadAsync, while FBX material images can
+    // continue arriving after the city is playable. No per-frame queue work.
+    foregroundImages.sort((a, b) => b.priority - a.priority);
+    while (activeImages < IMAGE_CONCURRENCY) {
+      let job = foregroundImages.shift();
+      if (!job && activeBackground < 2) job = backgroundImages.shift();
+      if (!job) break;
+      if (job.cancelled || !job.queued) continue;
+      startImage(job);
+    }
+  }
+  function retryMissing() {
+    let count = 0;
+    for (const job of textureJobs.values()) if (job.delivered && job.degraded && !job.inFlight && !job.queued && !job.cancelled) {
+      clearTimeout(job.retryTimer); job.retryTimer = null;
+      if (queueImage(job, true, true)) count++;
+    }
+    return count;
+  }
+  lifetime.signal.addEventListener('abort', () => {
+    for (const job of textureJobs.values()) {
+      for (const subscriber of job.subscribers) deliverTexture(subscriber, null, abortError());
+      releaseJob(job);
+    }
+    foregroundImages.length = backgroundImages.length = 0; textureStatus();
+  });
+  if (THREE.TextureLoader && THREE.Texture) THREE.TextureLoader.prototype.load = function (url, onLoad, onProgress, onError) {
+    const texture = new THREE.Texture(), manager = this.manager;
+    const originalURL = new URL((this.path || '') + (url || ''), base).href, resolved = manager.resolveURL((this.path || '') + (url || ''));
+    const subscriber = { texture, manager, url: resolved, onLoad, onError, ended: false };
+    manager.itemStart(resolved);
+    if (lifetime.signal.aborted) { deliverTexture(subscriber, null, abortError()); return texture; }
+    const cached = THREE.Cache?.get(resolved);
+    if (cached !== undefined) { setTimeout(() => deliverTexture(subscriber, cached, lifetime.signal.aborted ? abortError() : null), 0); return texture; }
+    let job = textureJobs.get(resolved);
+    if (!job) {
+      job = { url: resolved, originalURL, crossOrigin: this.crossOrigin, subscribers: new Set(), attempts: 0, backgroundAttempts: 0,
+        priority: /\/characters\/|\/rituals\//.test(originalURL) ? 1 : 0, state: 'new', queued: false, inFlight: false, delivered: false, degraded: false, cancelled: false };
+      textureJobs.set(resolved, job);
+    }
+    subscriber.dispose = () => {
+      deliverTexture(subscriber, null, abortError()); job.subscribers.delete(subscriber);
+      texture.removeEventListener?.('dispose', subscriber.dispose);
+      if (!job.subscribers.size) { releaseJob(job); pumpImages(); textureStatus(); }
+    };
+    texture.addEventListener?.('dispose', subscriber.dispose); job.subscribers.add(subscriber);
+    if (job.delivered) deliverTexture(subscriber, job.previewImage);
+    else if (job.state === 'new') queueImage(job);
     return texture;
   };
-  window.WebRelease = { loadScene, showError, prepare, cancel: () => lifetime.abort() };
+  window.WebRelease = { loadScene, showError, prepare, cancel: () => lifetime.abort(),
+    textures: { diagnostics: textureDiagnostics, retryMissing } };
 })();

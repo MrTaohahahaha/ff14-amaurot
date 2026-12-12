@@ -35,11 +35,11 @@
    if(scanAge>=.2){scanAge=0;scan();if(current)current.lastVisible=nearby(current.record)&&seen(current.record);}
    if(busy||!enabled()){if(open)closeConversation();bubble.hidden=true;return;}
    if(current&&(elapsed>current.until||!current.lastVisible||(open&&moving)))closeConversation();
-   if(!current&&ambient&&ambientAge<=0&&nearest&&!moving){const record=nearest,topic=record.emet?(record.npc.state==='sit'?'sit':underwater()?'night':'casual'):underwater()&&spoken%3===0?'night':category(record);speak(record,topic);ambientAge=35+(spoken%5)*4;}
+   if(!current&&ambient&&ambientAge<=0&&nearest&&!moving&&(!nearest.emet||!city.special.ambientDirected)&&!city.special.ambientSpeaking&&!city.special.ambientHold&&!nearest.npc.ambientHold){const record=nearest,topic=record.emet?(record.npc.state==='sit'?'sit':underwater()?'night':'casual'):underwater()&&spoken%3===0?'night':category(record);speak(record,topic);ambientAge=35+(spoken%5)*4;}
    if(current&&!open){headPosition(current.record,projected);projected.project(camera);const visible=projected.z>=-1&&projected.z<=1&&Math.abs(projected.x)<1&&Math.abs(projected.y)<1; bubble.hidden=!visible;if(visible){bubble.style.left=((projected.x*.5+.5)*innerWidth)+'px';bubble.style.top=((-projected.y*.5+.5)*innerHeight)+'px';}}
    if(open&&current)hold(current.record,1);
   }
-  return {update,talk,close:closeConversation,isOpen:()=>open,event(type){scan();const record=records[records.length-1];return speak(record,type==='summon'?'summoned':'found');},
+  return {update,talk,close:closeConversation,isOpen:()=>open,isSpeaking:()=>open||!!current&&!bubble.hidden,event(type){scan();const record=records[records.length-1];return speak(record,type==='summon'?'summoned':'found');},
    diagnostics(){return {open,ambient,spoken,nearby:nearest?displayName(nearest):null,current:current?{speaker:displayName(current.record),text:current.line,topic:current.topic}:null,counts:{ancient:Object.values(data.ancient).flat().length,emet:Object.values(data.emet).flat().length}};},
    dispose(){disposed=true;container.replaceChildren();}
   };

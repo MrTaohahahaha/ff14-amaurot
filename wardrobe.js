@@ -1,6 +1,6 @@
 /* Race/sex and five local outfit sets. Only the selected body package stays loaded. */
 (() => {
- window.createWardrobe=async function({city,renderer,onOpen,onChange}){
+ window.createWardrobe=async function({city,renderer,onOpen,onChange,onClose=()=>{}}){
   const response=await fetch('assets/characters/avatars/catalog.json');if(!response.ok)throw Error('人物衣橱目录缺失');const catalog=await response.json();
   const panel=document.querySelector('#wardrobe-panel'),race=document.querySelector('#race-select'),gender=document.querySelector('#gender-select'),outfit=document.querySelector('#outfit-select'),apply=document.querySelector('#wardrobe-apply'),toggle=document.querySelector('#wardrobe-toggle'),close=document.querySelector('#wardrobe-close'),message=document.querySelector('#wardrobe-message'),description=document.querySelector('#outfit-description');
   let open=false,busy=false;
@@ -21,8 +21,7 @@
   race.value=catalog.races.some(r=>r.id===saved?.race)?saved.race:catalog.defaultRace;gender.value=saved?.gender==='female'?'female':catalog.defaultGender;outfit.value=catalog.outfits.some(o=>o.id===saved?.outfit)?saved.outfit:catalog.defaultOutfit;
   function describe(){description.textContent=catalog.outfits.find(o=>o.id===outfit.value)?.description||'';}
   outfit.onchange=describe;describe();
-  function show(value){if(busy)return;open=value;panel.hidden=!value;toggle.setAttribute('aria-expanded',String(value));if(value){onOpen();message.textContent='';}else renderer.domElement.focus?.();}
-  toggle.onclick=()=>show(!open);close.onclick=()=>show(false);toggle.disabled=false;
+  function show(value){if(busy||open===value)return;open=value;panel.hidden=!value;toggle.setAttribute('aria-expanded',String(value));if(value){onOpen();message.textContent='拖动画面可环视人物，滚轮可拉近查看。';}else{onClose();renderer.domElement.focus?.();}}
   async function change(initial=false){
    if(busy)return;busy=true;apply.disabled=true;race.disabled=gender.disabled=outfit.disabled=true;close.disabled=true;resetColors.disabled=true;Object.values(colorInputs).forEach(input=>input.disabled=true);
    const selection={race:race.value,gender:gender.value,outfit:outfit.value},person=catalog.people.find(p=>p.race===selection.race&&p.gender===selection.gender);let resources;
@@ -33,9 +32,12 @@
    }catch(error){if(resources&&resources!==city.avatar.resources)CharacterRuntime.release(resources);message.textContent='换装未完成：'+error.message;if(initial)throw error;}
    finally{busy=false;apply.disabled=false;race.disabled=gender.disabled=outfit.disabled=false;close.disabled=false;resetColors.disabled=false;Object.values(colorInputs).forEach(input=>input.disabled=false);}
   }
+  // Keep the lazy opener intact until initialization succeeds, so a failed
+  // model download can be retried without orphaned color panels or handlers.
+  try{await change(true);}catch(error){colors.remove();style.remove();throw error;}
   apply.onclick=async()=>{await change();};
+  toggle.onclick=()=>show(!open);close.onclick=()=>show(false);toggle.disabled=false;
   addEventListener('keydown',e=>{if(e.code==='Escape'&&open&&!busy){e.preventDefault();show(false);}});
-  await change(true);
   return {isOpen:()=>open,isBusy:()=>busy,catalog,apply:change,show,colors:()=>({...colorValues}),resetColors:()=>resetColors.onclick()};
  };
 })();

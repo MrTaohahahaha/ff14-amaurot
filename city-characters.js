@@ -51,7 +51,7 @@
   const nearby=emetNodes.map((p,i)=>({p,i,d:p.distanceTo(origin)})).filter(n=>n.d>7&&n.d<18);const initial=nearby.length?nearby[Math.floor(nearby.length*.5)].i:emetNav.spawnNode||0;
   const special={actor:actor(er,emetNodes[initial]),state:'look',timer:16,path:[],speed:1.25,goal:initial,navNode:initial,next:'look',attention:0,cooldown:0,visits:{},visitHistory:[],tripHistory:[],currentDistrict:null,localOnly:false,blockedFor:0};
   special.actor.root.rotation.y=Math.atan2(origin.x-emetNodes[initial].x,origin.z-emetNodes[initial].z);
-  const title=document.querySelector('#emet-state');let previous='',pending=null,selectedDance=0,playerAction=null;
+  const title=document.querySelector('#emet-state');let previous='',pending=null,selectedDance=0,playerAction=null,emetVignettes=null;
   const danceSelect=document.querySelector('#dance-select');function fillDances(){if(!danceSelect)return;danceSelect.replaceChildren();pr.pack.dances.forEach((d,i)=>{const op=document.createElement('option');op.value=i;op.textContent=d.name;danceSelect.appendChild(op);});selectedDance=Math.min(selectedDance,pr.pack.dances.length-1);danceSelect.value=String(selectedDance);danceSelect.onchange=()=>{selectedDance=Number(danceSelect.value);previous='';};}fillDances();
   function changeAvatar(resources,outfit){const next=CharacterRuntime.create(resources,{outfit});next.play('idle');player.add(next.root);const old=avatar,oldResources=pr;avatar=next;pr=resources;previous='';pending=null;playerAction=null;fillDances();old.dispose();if(oldResources!==resources)CharacterRuntime.release(oldResources);return avatar;}
   function playerMotion(dt,{moving,running,dancing,grounded,jumping=true}){
@@ -83,25 +83,28 @@
    const ranked=pool.map(d=>({d,score:(special.visits[d.district]||0)*1000+(recent.has(d.district)?1200:0)+(d.district===special.currentDistrict?1800:0)+(emetNodes[d.node].distanceTo(position)<80&&all.some(other=>emetNodes[other.node].distanceTo(position)>80)?1800:0)+random()*180})).sort((a,b)=>a.score-b.score);
    special.destination=ranked[0].d;special.next=special.destination.kind;return travel(special,special.destination.node,start);
   }
-  function update(dt,motion){playerMotion(dt,motion);
-   for(const npc of crowd){npc.timer-=dt;if(!npc.stationary&&npc.state==='look'&&npc.timer<=0){const start=nearest(npc.actor.root.position),choices=nodes.map((p,i)=>({i,d:p.distanceTo(nodes[start])})).filter(x=>x.d>10&&x.d<35);if(choices.length)travel(npc,choices[Math.floor(random()*choices.length)].i);else npc.timer=20;}advance(npc,dt);npc.actor.root.visible=npc.actor.root.position.distanceTo(player.position)<250;if(npc.actor.root.visible)npc.actor.update(dt);}
-   if(!(special.dialogueHold>0))special.timer-=dt;special.cooldown-=dt;const dist=special.actor.root.position.distanceTo(player.position);
-   if(dist<4&&special.cooldown<=0&&special.state==='look'){special.attention=4;special.cooldown=35;special.timer=Math.max(special.timer,5);}
-   if(special.state==='look'&&special.timer<=0){
+  function update(dt,motion){playerMotion(dt,motion);const observer=motion.observerPosition||player.position;
+   emetVignettes?.beforeUpdate(dt,motion);
+   for(const npc of crowd){npc.timer-=dt;if(!npc.stationary&&npc.state==='look'&&npc.timer<=0){const start=nearest(npc.actor.root.position),choices=nodes.map((p,i)=>({i,d:p.distanceTo(nodes[start])})).filter(x=>x.d>10&&x.d<35);if(choices.length)travel(npc,choices[Math.floor(random()*choices.length)].i);else npc.timer=20;}advance(npc,dt);npc.actor.root.visible=npc.actor.root.position.distanceTo(observer)<250;if(npc.actor.root.visible)npc.actor.update(dt);}
+   if(!(special.dialogueHold>0)&&!special.ambientHold)special.timer-=dt;special.cooldown-=dt;const dist=special.actor.root.position.distanceTo(observer);
+   if(!motion.observing&&!special.ambientHold&&dist<4&&special.cooldown<=0&&special.state==='look'){special.attention=4;special.cooldown=35;special.timer=Math.max(special.timer,5);}
+   if(!special.ambientHold&&special.state==='look'&&special.timer<=0){
     if(!chooseEmetJourney()){special.timer=22+random()*20;const p=special.actor.root.position,flat=[[.8,0],[-.8,0],[0,.8],[0,-.8]].every(([x,z])=>{const y=groundAt(p.x+x,p.z+z,p.y+.5);return y!==null&&Math.abs(y-p.y)<.08;});if(flat&&random()<.3){special.state='sitting_down';special.timer=special.actor.clipDuration('ground_down');special.actor.play('ground_down',{once:true,fade:.2});}}
    }
-   else if(special.state==='sitting_down'&&special.timer<=0){special.state='sit';special.timer=28+random()*40;special.actor.play('ground_rest',{fade:.18});}
-   else if(special.state==='sit'&&special.timer<=0){special.state='rise';special.timer=special.actor.clipDuration('ground_up');special.actor.play('ground_up',{once:true,restart:true,fade:.15});}
-   else if(special.state==='rise'&&special.timer<=0){special.state='look';special.timer=8;special.actor.play('idle',{fade:.25});}
-   advance(special,dt);special.actor.update(dt);
-   if(special.attention>0){special.attention-=dt;const head=special.actor.bonesByName.get('j_kao');if(head){const angle=Math.atan2(player.position.x-special.actor.root.position.x,player.position.z-special.actor.root.position.z)-special.actor.root.rotation.y;head.rotation.y+=T.MathUtils.clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.35,.35)*Math.min(1,special.attention);}}
-   if(title){const text=`爱梅特赛尔克 · ${{look:'驻足望城',walk:'缓步漫游',sitting_down:'坐下',sit:'独坐片刻',rise:'起身'}[special.state]} · ${Math.round(dist)}米`;if(title.textContent!==text)title.textContent=text;}
+   else if(!special.ambientHold&&special.state==='sitting_down'&&special.timer<=0){special.state='sit';special.timer=28+random()*40;special.actor.play('ground_rest',{fade:.18});}
+   else if(!special.ambientHold&&special.state==='sit'&&special.timer<=0){special.state='rise';special.timer=special.actor.clipDuration('ground_up');special.actor.play('ground_up',{once:true,restart:true,fade:.15});}
+   else if(!special.ambientHold&&special.state==='rise'&&special.timer<=0){special.state='look';special.timer=8;special.actor.play('idle',{fade:.25});}
+   if(!special.ambientHold)advance(special,dt);special.actor.update(dt);
+   if(special.attention>0){special.attention-=dt;const head=special.actor.bonesByName.get('j_kao');if(head&&!motion.observing&&!special.ambientHold){const angle=Math.atan2(player.position.x-special.actor.root.position.x,player.position.z-special.actor.root.position.z)-special.actor.root.rotation.y;head.rotation.y+=T.MathUtils.clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.35,.35)*Math.min(1,special.attention);}}
+   emetVignettes?.afterUpdate(dt,motion);
+   if(title){const text=`爱梅特赛尔克 · ${special.ambientHold?'审视造物':({look:'驻足望城',walk:'缓步漫游',sitting_down:'坐下',sit:'独坐片刻',rise:'起身'}[special.state])} · ${Math.round(dist)}米`;if(title.textContent!==text)title.textContent=text;}
   }
   return {update,changeAvatar,get avatar(){return avatar;},get playerHeight(){return pr.pack.worldHeight||1.85;},get cameraTargetHeight(){return pr.pack.cameraTargetHeight||(pr.pack.worldHeight||1.85)*.8;},crowd,special,nav,emetNav,
    beginPlayerAction(name,options={}){if(!avatar.hasClip(name))return false;playerAction=name;pending=null;previous='';return avatar.play(name,{once:true,fade:.12,...options});},
    endPlayerAction(){playerAction=null;pending=null;previous='';avatar.play('idle',{fade:.2});},
-   holdEmet(seconds){special.dialogueHold=Math.max(special.dialogueHold||0,seconds);special.timer=Math.max(special.timer,seconds);},
-   summonEmet(position,target){special.path=[];special.navNode=null;special.destination=null;special.blockedFor=0;special.localOnly=connection(position)===null;special.actor.root.position.copy(position);special.actor.root.rotation.y=Math.atan2(target.x-position.x,target.z-position.z);special.state='look';special.next='look';special.timer=35;special.attention=6;special.cooldown=20;special.dialogueHold=3;special.actor.root.visible=true;special.actor.play('idle',{fade:.12,restart:true});special.actor.update(0);},
+   setEmetVignettes(director){if(emetVignettes&&emetVignettes!==director)emetVignettes.cancel('replaced');emetVignettes=director;},
+   holdEmet(seconds){emetVignettes?.cancel('conversation');special.dialogueHold=Math.max(special.dialogueHold||0,seconds);special.timer=Math.max(special.timer,seconds);},
+   summonEmet(position,target){emetVignettes?.cancel('summon');special.path=[];special.navNode=null;special.destination=null;special.blockedFor=0;special.localOnly=connection(position)===null;special.actor.root.position.copy(position);special.actor.root.rotation.y=Math.atan2(target.x-position.x,target.z-position.z);special.state='look';special.next='look';special.timer=35;special.attention=6;special.cooldown=20;special.dialogueHold=3;special.actor.root.visible=true;special.actor.play('idle',{fade:.12,restart:true});special.actor.update(0);},
    findEmet(){const p=special.actor.root.position,candidates=emetNodes.map((n,i)=>({n,i,d:n.distanceTo(p)})).filter(x=>x.d>4&&x.d<8).sort((a,b)=>a.d-b.d),candidate=candidates.find(x=>walkable(p,x.n,true));return {position:(candidate?.n||p).clone(),target:p.clone()};},
    diagnostics(){return {ancients:crowd.length,emetState:special.state,emetPosition:special.actor.root.position.toArray(),playerMotion:avatar.currentClip(),playerAction,playerRace:pr.pack.race,playerOutfit:avatar.outfit,ancientScale:ar.pack.scale,emetMotion:special.actor.currentClip(),emetLocalOnly:!!special.localOnly,emetNavNodes:emetNodes.length,emetComponent:special.navNode==null?null:(emetNav.componentIds?.[special.navNode]??0),emetDistrict:special.currentDistrict,emetTrips:special.tripHistory.map(t=>({...t})),emetVisits:special.visitHistory.map(v=>({...v}))};}
   };

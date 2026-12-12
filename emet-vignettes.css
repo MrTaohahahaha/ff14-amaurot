@@ -1,0 +1,4 @@
+.emet-soliloquy{position:fixed;z-index:12;transform:translate(-50%,calc(-100% - 18px));max-width:min(390px,82vw);padding:12px 17px;border:1px solid #9b947a88;border-radius:5px;background:#0b1d22e8;box-shadow:0 3px 18px #0006;color:#e9e5d6;font:16px/1.65 "Microsoft YaHei",sans-serif;pointer-events:none;text-align:left}
+.emet-soliloquy strong{display:block;color:#cbbd95;font-size:13px;font-weight:normal;margin-bottom:4px;letter-spacing:.08em}
+.emet-soliloquy span{display:block}
+.emet-soliloquy[hidden],body.clean .emet-soliloquy,body.wardrobe-open .emet-soliloquy{display:none}
