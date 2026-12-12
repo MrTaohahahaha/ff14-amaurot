@@ -47,21 +47,31 @@
   report.resultMeshes=root.children.length;report.resultTriangles=root.children.reduce((n,o)=>n+triCount(o)*(o.isInstancedMesh?o.count:1),0);report.prepareMs=performance.now()-started;root.userData.performance=report;
   return {root,report};
  }
- async function warmup(renderer,scene,camera,{onProgress=()=>{},timeoutMs=8000}={}){
+ async function warmup(renderer,scene,camera,{onProgress=()=>{},timeoutMs=2000,compileTimeoutMs=5000}={}){
   const started=performance.now(),textures=new Set();
-  scene.traverse(o=>{if(!o.isMesh)return;for(const material of (Array.isArray(o.material)?o.material:[o.material]))for(const value of Object.values(material))if(value?.isTexture)textures.add(value);});
+  // Only prepare the first view. Compiling the entire city stalls entry on some GPUs.
+  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+  const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)),visible=[];
+  scene.traverseVisible(o=>{if(!o.isMesh||o.frustumCulled&&!frustum.intersectsObject(o))return;visible.push(o);for(const material of (Array.isArray(o.material)?o.material:[o.material]))for(const value of Object.values(material))if(value?.isTexture)textures.add(value);});
   const pending=new Set(textures),uploaded=new Set();
   // FBX geometry resolves before its image requests. Upload all used textures while
   // the loading screen is present, so a first camera turn does not stall on uploads.
   while(pending.size&&performance.now()-started<timeoutMs){
    let batch=0;for(const texture of pending){const data=texture.image;if(!data||data.complete===false||(!data.width&&!data.data))continue;
     if(renderer.initTexture)renderer.initTexture(texture);pending.delete(texture);uploaded.add(texture);batch++;
-    if(batch>=12)break;
+    if(batch>=2||performance.now()-started>=timeoutMs)break;
    }
    onProgress(uploaded.size,textures.size);if(pending.size)await new Promise(resolve=>setTimeout(resolve,batch?0:30));
   }
-  if(renderer.compileAsync)await renderer.compileAsync(scene,camera);else if(renderer.compile)renderer.compile(scene,camera);
-  return {textures:textures.size,uploaded:uploaded.size,pending:pending.size,elapsedMs:performance.now()-started};
+  // Use a lightweight compilation group without moving objects out of the world.
+  // The third argument supplies the actual scene's lights and fog.
+  let compileTimedOut=false;
+  // Characters can be replaced by the wardrobe while a driver is still compiling.
+  // Only persistent world materials may outlive this bounded precompile wait.
+  if(renderer.compileAsync){const view=new T.Group();view.children=visible.filter(o=>!o.isSkinnedMesh);let timer;
+   try{await Promise.race([renderer.compileAsync(view,camera,scene),new Promise(resolve=>{timer=setTimeout(()=>{compileTimedOut=true;resolve();},compileTimeoutMs);})]);}finally{clearTimeout(timer);}
+  }
+  return {textures:textures.size,uploaded:uploaded.size,pending:pending.size,visibleMeshes:visible.length,compileTimedOut,elapsedMs:performance.now()-started};
  }
  window.ScenePerformance={optimize,warmup};
 })();

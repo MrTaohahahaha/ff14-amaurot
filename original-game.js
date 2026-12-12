@@ -121,24 +121,36 @@ function frame(){
 async function load(){
  if(location.protocol==='file:')throw new Error('请通过已发布的网址打开游戏');
  const loader=new THREE.FBXLoader().setResourcePath('assets/tempest-export/n4f6/textures/');detail.textContent='正在读取原版黑风海地图和贴图，首次载入可能需要一些时间。';
+ await WebRelease.prepare();
+ const collisionTask=loader.loadAsync('assets/tempest-export/n4f6/n4f6_collision.fbx');collisionTask.catch(()=>{});
+ const configTask=fetch('assets/scene-config.json').then(r=>{if(!r.ok)throw new Error('场景配置不存在');return r.json();});configTask.catch(()=>{});
  const map=await WebRelease.loadScene(loader,'assets/tempest-export/n4f6/n4f6.fbx',e=>{if(e.total){progress.style.width=`${Math.round(e.loaded/e.total*70)}%`;detail.textContent=`正在读取原版场景：${Math.round(e.loaded/e.total*100)}%`;}});
  map.traverse(object=>{if(!object.isMesh)return;for(const material of (Array.isArray(object.material)?object.material:[object.material])){material.color?.set(0xffffff);material.vertexColors=false;material.alphaTest=.35;if(material.emissiveMap){material.emissive.set(0xffffff);material.emissiveIntensity=.7;}material.normalMap=null;material.bumpMap=null;if(material.specular)material.specular.set(0x171717);material.shininess=12;material.needsUpdate=true;}});
- if(window.SceneLighting){detail.textContent='正在准备海底光照与窗灯……';lighting=SceneLighting.create({scene,renderer,hemisphere,light,map});await lighting.ready;let mode='original';try{mode=localStorage.getItem('amaurot.lighting.v1')==='underwater'?'underwater':'original';}catch{}lighting.setMode(mode);lightingSelect.value=mode;}
+ if(window.SceneLighting){detail.textContent='正在准备海底光照与窗灯……';lighting=SceneLighting.create({scene,renderer,hemisphere,light,map});lighting.ready.catch(error=>console.warn('光照贴图稍后重试',error));let mode='original';try{mode=localStorage.getItem('amaurot.lighting.v1')==='underwater'?'underwater':'original';}catch{}lighting.setMode(mode);lightingSelect.value=mode;}
  if(window.createCrystalGlow)crystalGlow=createCrystalGlow({scene,map,position:new THREE.Vector3(-141.7253,-280.5342,218.0085)});
  if(window.createCityDoors)doors=createCityDoors({scene,map});
  map.updateMatrixWorld(true);detail.textContent='正在合并静态物件……';
  if(window.ScenePerformance&&!new URLSearchParams(location.search||'').has('unoptimized')){sceneOptimization=ScenePerformance.optimize(map);scene.add(sceneOptimization.root);}else scene.add(map);
- detail.textContent='正在准备原版地形碰撞……';progress.style.width='80%';const collision=await loader.loadAsync('assets/tempest-export/n4f6/n4f6_collision.fbx');doors?.prepareCollision(collision);indexCollision(collision);
- const config=await fetch('assets/scene-config.json').then(r=>{if(!r.ok)throw new Error('场景配置不存在');return r.json();});spawnPoint.fromArray(config.spawn);const ground=floorAt(spawnPoint.x,spawnPoint.z,spawnPoint.y+4);if(ground===null)throw new Error('出生点未找到原版地面');spawnPoint.y=ground;reset();yaw=config.yaw||0;
- if(window.createStreetGlow){detail.textContent='正在准备街灯照明……';streetGlow=createStreetGlow({scene,map,groundAt:floorAt,spawn:spawnPoint});await streetGlow.ready;}
+ detail.textContent='正在准备原版地形碰撞……';progress.style.width='80%';const collision=await collisionTask;doors?.prepareCollision(collision);indexCollision(collision);
+ const config=await configTask;spawnPoint.fromArray(config.spawn);const ground=floorAt(spawnPoint.x,spawnPoint.z,spawnPoint.y+4);if(ground===null)throw new Error('出生点未找到原版地面');spawnPoint.y=ground;reset();yaw=config.yaw||0;
+ if(window.createStreetGlow){detail.textContent='正在准备街灯照明……';streetGlow=createStreetGlow({scene,map,groundAt:floorAt,spawn:spawnPoint});streetGlow.ready.catch(error=>console.warn('街灯贴图稍后重试',error));}
  detail.textContent='正在加载市民、爱梅特赛尔克与人物动作……';city=await createCityCharacters({scene,renderer,player,groundAt:floorAt,lineClear,spawn:spawnPoint.toArray()});
  if(window.createAncientAura)ancientAura=createAncientAura({crowd:city.crowd});
  if(window.createCharacterLighting)characterLighting=createCharacterLighting({getAvatar:()=>city.avatar,getEmet:()=>city.special.actor,crowd:city.crowd});
  npcPositions=[...city.crowd.map(n=>n.actor.root.position),city.special.actor.root.position];
  if(window.createCityDialogue)dialogue=createCityDialogue({city,player,camera,container:document.querySelector('#dialogue-layer'),button:document.querySelector('#talk-npc'),ambientToggle:document.querySelector('#ambient-dialogue'),onInteract:()=>controls.reset(),lineClear,enabled:()=>ready&&!wardrobe?.isOpen()&&!rituals?.isBusy?.(),underwater:()=>lighting?.mode==='underwater'});
- if(window.createWardrobe)wardrobe=await createWardrobe({city,renderer,onOpen:()=>{rituals?.cancel();dialogue?.close();controls.reset();dancing=false;},onChange:()=>{city.endPlayerAction();cameraMotion.reset();rituals?.prepare().catch(error=>ritualMessage('动作准备未完成：'+error.message));}});
+ let wardrobeTask;
+ if(window.createWardrobe){const toggle=document.querySelector('#wardrobe-toggle');toggle.disabled=false;toggle.onclick=async()=>{
+  toggle.disabled=true;
+  try{wardrobeTask??=createWardrobe({city,renderer,onOpen:()=>{rituals?.cancel();dialogue?.close();controls.reset();dancing=false;},onChange:()=>{city.endPlayerAction();cameraMotion.reset();rituals?.prepare().catch(error=>ritualMessage('动作准备未完成：'+error.message));}});wardrobe=await wardrobeTask;window.gameDiagnostics.wardrobe=wardrobe;wardrobe.show(true);}
+  catch(error){wardrobeTask=null;ritualMessage('衣橱准备失败，请再次点击重试：'+error.message);}
+  finally{toggle.disabled=false;}
+ };}
+ let ritualTask;
+ async function ensureRituals(){if(rituals)return rituals;if(ritualTask)return ritualTask;
+ ritualTask=(async()=>{
  if(window.createRituals){
-  detail.textContent='正在准备响指与阿谢姆水晶……';
+  ritualMessage('正在准备响指与阿谢姆水晶，仍可继续漫游……');ritualButtons(true);
   rituals=await createRituals({scene,renderer,player,getAvatar:()=>city.avatar,getEmet:()=>city.special.actor,getDestination:()=>pendingRitual?.position,canStart:()=>ready&&grounded&&!wardrobe?.isOpen(),onStatus:ritualMessage,
    onBegin(type,clip){controls.reset();dialogue?.close();dancing=false;city.holdEmet(8);return city.beginPlayerAction(clip);},
    onCommit:commitRitual,onEnd(type,cancelled){city.endPlayerAction();controls.reset();pendingRitual=null;ritualButtons(false);if(!cancelled)dialogue?.event(type==='summon'?'summon':'find');}
@@ -148,11 +160,15 @@ async function load(){
   function syncSfx(){const value=Number(volume.value)/100;rituals.setVolume(value);rituals.setMuted(muted.checked);try{localStorage.setItem('amaurot.sfx.v1',JSON.stringify({volume:value,muted:muted.checked}));}catch{}}
   volume.oninput=syncSfx;muted.onchange=syncSfx;syncSfx();ritualButtons(false);
  }
- document.querySelector('#find-emet').onclick=()=>prepareRitual('find');document.querySelector('#summon-emet').onclick=()=>prepareRitual('summon');
+ window.gameDiagnostics.rituals=rituals;ritualMessage('');return rituals;
+ })();try{return await ritualTask;}catch(error){ritualTask=null;ritualButtons(false);throw error;}}
+ async function startRitual(type){try{await ensureRituals();prepareRitual(type);}catch(error){ritualMessage('演出资源未能加载，点击可重试：'+error.message);}}
+ document.querySelector('#find-emet').onclick=()=>startRitual('find');document.querySelector('#summon-emet').onclick=()=>startRitual('summon');ritualButtons(false);
  let warmup=null;
- if(window.ScenePerformance?.warmup){camera.position.copy(player.position).add(new THREE.Vector3(0,3,7));camera.lookAt(player.position);detail.textContent='正在预热贴图与材质，减少转镜头时的停顿……';warmup=await ScenePerformance.warmup(renderer,scene,camera,{onProgress(done,total){detail.textContent=`正在准备贴图与材质：${done} / ${total}`;}});}
+ if(window.ScenePerformance?.warmup){camTarget.copy(player.position);camTarget.y+=city.cameraTargetHeight||1.48;camOffset.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));camera.position.copy(camTarget).addScaledVector(camOffset,distance);camera.lookAt(camTarget);detail.textContent='正在准备眼前的街道……';progress.style.width='95%';await new Promise(resolve=>requestAnimationFrame(resolve));warmup=await ScenePerformance.warmup(renderer,scene,camera,{onProgress(done,total){detail.textContent=`正在准备眼前的街道：${done} / ${total}`;}});}
  ready=true;lightingSelect.disabled=!lighting;progress.style.width='100%';document.querySelector('#loading').hidden=true;
  window.gameDiagnostics={ready:true,colliderCount:colliders.length,spawn:spawnPoint.toArray(),position:()=>player.position.toArray(),characters:()=>city.diagnostics(),renderer,performance:frameStats,optimization:sceneOptimization?.report,warmup,controls,cameraMotion:cameraMotion.stats,quality,music,minimap,lighting,ancientAura,characterLighting,streetGlow,crystalGlow,doors,dialogue,rituals};
+ window.dispatchEvent(new Event('amaurot:ready'));
 }
 load().catch(e=>{console.error(e);WebRelease.showError(e);});frame();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(quality)quality.resize();else renderer.setSize(innerWidth,innerHeight);});

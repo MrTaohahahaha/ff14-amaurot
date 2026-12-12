@@ -2,13 +2,17 @@
 (() => {
  const T=THREE;
  window.createCityCharacters=async function({scene,renderer,player,groundAt,spawn,lineClear}){
+  const catalog=await fetch('assets/characters/avatars/catalog.json').then(r=>{if(!r.ok)throw Error('人物目录加载失败');return r.json();});
+  let saved={},colors={};try{saved=JSON.parse(localStorage.getItem('amaurot-avatar-v1')||'{}')||{};colors=JSON.parse(localStorage.getItem('amaurot-colors-v1')||'{}')||{};}catch{}
+  const person=catalog.people.find(p=>p.race===(saved.race||catalog.defaultRace)&&p.gender===(saved.gender||catalog.defaultGender))||catalog.people.find(p=>p.race===catalog.defaultRace&&p.gender===catalog.defaultGender);
+  const initialOutfit=catalog.outfits.some(o=>o.id===saved.outfit)?saved.outfit:catalog.defaultOutfit;
   const [initialPr,er,ar,nav,placementsData]=await Promise.all([
-   CharacterRuntime.load('assets/characters/player/',renderer),CharacterRuntime.load('assets/characters/emet/',renderer),
+   CharacterRuntime.load(person.baseURL,renderer),CharacterRuntime.load('assets/characters/emet/',renderer),
    CharacterRuntime.load('assets/characters/ancient/',renderer),
    fetch('assets/characters/city-paths.json').then(r=>{if(!r.ok)throw Error('城市步行路线缺失');return r.json();}),
    fetch('assets/characters/ancient/placements.json').then(r=>{if(!r.ok)throw Error('古代人位置数据缺失');return r.json();})
   ]);
-  let pr=initialPr,avatar=CharacterRuntime.create(pr);for(const o of player.children)o.visible=false;player.add(avatar.root);avatar.play('idle');
+  let pr=initialPr,avatar=CharacterRuntime.create(pr,{outfit:initialOutfit});for(const o of player.children)o.visible=false;player.add(avatar.root);avatar.play('idle');avatar.setAppearance?.(colors);
   const nodes=nav.nodes.map(p=>new T.Vector3(...p)),edges=nav.edges;
   const emetNav=nav.emetNav||nav,emetNodes=emetNav.nodes.map(p=>new T.Vector3(...p)),emetEdges=emetNav.edges,emetCells=new Map();
   for(let i=0;i<emetNodes.length;i++){const p=emetNodes[i],key=Math.floor(p.x/20)+','+Math.floor(p.z/20);if(!emetCells.has(key))emetCells.set(key,[]);emetCells.get(key).push(i);}

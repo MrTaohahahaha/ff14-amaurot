@@ -35,6 +35,7 @@
    light.color.copy(original.sun).lerp(deep.sun,blend);light.intensity=T.MathUtils.lerp(original.sunIntensity,deep.sunIntensity,blend);renderer.toneMappingExposure=T.MathUtils.lerp(original.exposure,deep.exposure,blend);
    for(const entry of affected){entry.uniform.value=blend;entry.material.emissive.copy(entry.color);const strength=entry.maskReady===false?entry.intensity:({glass:1.8,lamp:3.4,facade:4.2,window:1.6,inset:1.05}[entry.kind]);entry.material.emissiveIntensity=T.MathUtils.lerp(entry.intensity,strength,blend);}
   }
+  for(const entry of affected)entry.maskReady=entry.kind==='glass';
   const loader=new T.TextureLoader();
   const ready=Promise.all(Object.entries(MASKS).map(async([kind,url])=>{try{
    const texture=await loader.loadAsync(url);texture.colorSpace=T.SRGBColorSpace;
@@ -45,6 +46,7 @@
    // An absent optional mask must not make whole walls emit. Retain old emission
    // strength for that entry if only the original map could be loaded.
    for(const entry of affected)entry.maskReady=entry.kind==='glass'||entry.extra.value!==entry.map;
+   if(!disposed)apply();
   });
   function setMode(value,{immediate=false}={}){if(!['original','underwater'].includes(value))throw Error('Unknown lighting mode: '+value);mode=value;target=value==='underwater'?1:0;if(immediate){blend=target;apply();}return mode;}
   function update(dt){if(disposed||blend===target)return;const step=Math.max(0,Math.min(Number.isFinite(dt)?dt:0,.1))/.65;blend=target>blend?Math.min(target,blend+step):Math.max(target,blend-step);apply();}
