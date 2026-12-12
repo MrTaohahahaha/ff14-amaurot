@@ -286,6 +286,24 @@
       image.addEventListener('load', loaded); image.addEventListener('error', failed); image.src = value;
     });
   }
+  function prepareTexturePreview(job) {
+    // FBX returns materials before its images finish loading. An empty Texture
+    // samples transparent in the city shader, hiding floors and entire facades.
+    // Give every queued texture a drawable image immediately, then preserve the
+    // original color/alpha in the miniature while its real request is pending.
+    // This is only a visual update: loadAsync and LoadingManager still wait for
+    // the actual request or the explicit recoverable-failure delivery below.
+    if (!job.previewImage) job.previewImage = neutralPreview(job);
+    if (!job.previewTask) job.previewTask = texturePreview(job).then(image => {
+      if (!image || job.cancelled || lifetime.signal.aborted) return null;
+      job.previewImage = image;
+      for (const subscriber of job.subscribers) {
+        subscriber.texture.image = image; subscriber.texture.needsUpdate = true;
+      }
+      return image;
+    });
+    return job.previewTask;
+  }
   function releaseJob(job) {
     clearTimeout(job.retryTimer); job.retryTimer = null; job.cancelled = true;
     job.previewCancel?.(); job.stopImage?.(); textureJobs.delete(job.url);
@@ -314,7 +332,7 @@
     if (job.cancelled || lifetime.signal.aborted) return;
     if (!job.delivered) {
       job.degraded = true; job.state = 'preparing-preview'; textureStatus();
-      texturePreview(job).then(image => {
+      prepareTexturePreview(job).then(image => {
         if (!image || job.cancelled || lifetime.signal.aborted) return;
         job.previewImage = image; job.delivered = true;
         for (const subscriber of job.subscribers) deliverTexture(subscriber, image);
@@ -384,7 +402,7 @@
     manager.itemStart(resolved);
     if (lifetime.signal.aborted) { deliverTexture(subscriber, null, abortError()); return texture; }
     const cached = THREE.Cache?.get(resolved);
-    if (cached !== undefined) { setTimeout(() => deliverTexture(subscriber, cached, lifetime.signal.aborted ? abortError() : null), 0); return texture; }
+    if (cached !== undefined) { texture.image = cached; texture.needsUpdate = true; setTimeout(() => deliverTexture(subscriber, cached, lifetime.signal.aborted ? abortError() : null), 0); return texture; }
     let job = textureJobs.get(resolved);
     if (!job) {
       job = { url: resolved, originalURL, crossOrigin: this.crossOrigin, subscribers: new Set(), attempts: 0, backgroundAttempts: 0,
@@ -398,7 +416,10 @@
     };
     texture.addEventListener?.('dispose', subscriber.dispose); job.subscribers.add(subscriber);
     if (job.delivered) deliverTexture(subscriber, job.previewImage);
-    else if (job.state === 'new') queueImage(job);
+    else {
+      prepareTexturePreview(job);texture.image = job.previewImage;texture.needsUpdate = true;
+      if (job.state === 'new') queueImage(job);
+    }
     return texture;
   };
   window.WebRelease = { loadScene, showError, prepare, cancel: () => lifetime.abort(),
