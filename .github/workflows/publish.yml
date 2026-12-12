@@ -50,11 +50,89 @@ jobs:
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Reduce startup downloads and bound loading waits'
             git push origin HEAD:main
           fi
+      - name: Apply verified interaction and texture recovery update once
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, stat, zipfile
+          archive = pathlib.Path('web-update-20261213.zip')
+          marker = pathlib.Path('.amaurot-texture-20261213.applied')
+          expected = '40177c6cfeb50330d41f1e2e3442f03800ad37ba9cf0dd14d285df35ce0577df'
+          allowed = set(['minimap.css', 'minimap.js', 'wardrobe.js', 'movement-input.js', 'city-dialogue.js', 'rituals.js', 'camera-modes.js', 'emet-vignette-data.js', 'emet-constructs.js', 'emet-vignettes.js', 'emet-vignettes.css', 'emet-interaction-settings.js', 'emet-interaction-settings.css', 'emet-creation-snap.js', 'native-snap-audio.js', 'shoebill-watcher.js', 'city-characters.js', 'original-game.js', 'original.html', 'index.html', 'assets/audio/finger-snap.wav', 'assets/characters/shoebill/pack.json', 'assets/characters/shoebill/textures/94646981.png', 'web-runtime.js', 'web-startup.js', 'texture-fallbacks.json'])
+          base_commit = '737de43099affc7dfdb05ea5ddb20431ea7dd5c7'
+          total_bytes = 1398940
+          root = pathlib.Path.cwd().resolve()
+          pathlist = pathlib.Path('.git/texture-update-paths')
+          def git_blob(data):
+              return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+          def target_path(name):
+              target = pathlib.Path(name)
+              assert not target.is_absolute() and '..' not in target.parts and '\\' not in name
+              assert root in target.resolve().parents, 'Target escaped checkout: ' + name
+              for part in [target, *target.parents]:
+                  if str(part) != '.':
+                      assert not part.is_symlink(), 'Symlink in update path: ' + name
+              return target
+          if marker.exists():
+              assert marker.is_file() and not marker.is_symlink()
+              assert marker.read_text().strip() == expected, 'Applied marker belongs to a different archive'
+          else:
+              assert archive.is_file() and not archive.is_symlink(), 'Upload the update ZIP to the repository root first'
+              assert hashlib.sha256(archive.read_bytes()).hexdigest() == expected, 'Update archive hash mismatch'
+              with zipfile.ZipFile(archive) as z:
+                  entries = z.infolist()
+                  names = [entry.filename for entry in entries]
+                  assert len(names) == len(set(names)) == len(allowed) + 1, 'Unexpected or duplicate ZIP entries'
+                  assert set(names) == allowed | {'UPDATE-MANIFEST.json'}, 'Unexpected ZIP path'
+                  assert sum(entry.file_size for entry in entries) <= total_bytes + 65536, 'Update too large'
+                  for entry in entries:
+                      assert not entry.is_dir() and not entry.flag_bits & 1
+                      assert stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG), 'Non-regular ZIP entry'
+                  metadata = json.loads(z.read('UPDATE-MANIFEST.json'))
+                  assert set(metadata) == {'baseCommit', 'cacheVersion', 'files'}
+                  assert metadata['baseCommit'] == base_commit
+                  assert metadata['cacheVersion'] == '20261213-texture-recovery-1'
+                  records = metadata['files']
+                  assert isinstance(records, list) and len(records) == len(allowed)
+                  assert {record['path'] for record in records} == allowed
+                  assert sum(record['bytes'] for record in records) == total_bytes
+                  payload = {}
+                  for record in records:
+                      assert set(record) == {'path', 'bytes', 'sha256', 'baseBlob', 'gitBlob'}
+                      name = record['path']
+                      data = z.read(name)
+                      assert len(data) == record['bytes'], 'Wrong payload length: ' + name
+                      assert hashlib.sha256(data).hexdigest() == record['sha256'], 'Wrong payload hash: ' + name
+                      assert git_blob(data) == record['gitBlob'], 'Wrong payload Git blob: ' + name
+                      target = target_path(name)
+                      if target.exists():
+                          assert target.is_file(), 'Target is not a regular file: ' + name
+                          current = git_blob(target.read_bytes())
+                          assert current in (record['baseBlob'], record['gitBlob']), 'Newer conflicting file: ' + name
+                      else:
+                          assert record['baseBlob'] is None, 'Expected existing file is missing: ' + name
+                      payload[name] = data
+              # All archive, content and current-checkout checks precede writes.
+              assert pathlib.Path('.git').is_dir() and not pathlib.Path('.git').is_symlink()
+              assert not pathlist.exists(), 'Unexpected stale update path list'
+              assert not marker.is_symlink()
+              for name, data in payload.items():
+                  target = target_path(name)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(data)
+              marker.write_text(expected + '\n')
+              pathlist.write_text('\n'.join([*payload, str(marker)]) + '\n')
+          PY
+          if [ -f .git/texture-update-paths ]; then
+            git add --pathspec-from-file=.git/texture-update-paths
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add Emet interactions and recover missing textures without blocking entry'
+            git push origin HEAD:main
+          fi
       - name: Prepare static website
         run: |
           test -f index.html
           mkdir -p _site
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='import-manifest.json' --exclude='import-site.py' --exclude='web-update-*.zip' --exclude='.amaurot-fast-*.applied' ./ _site/
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='import-manifest.json' --exclude='import-site.py' --exclude='web-update-*.zip' --exclude='.amaurot-fast-*.applied' --exclude='.amaurot-texture-*.applied' ./ _site/
           touch _site/.nojekyll
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4
