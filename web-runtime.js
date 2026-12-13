@@ -248,12 +248,28 @@
   }
   function textureStatus() { emit('amaurot:texture-status', textureDiagnostics()); }
   function callbackError(error) { setTimeout(() => { throw error; }, 0); }
+  function assignTextureImage(subscriber, image) {
+    const texture = subscriber.texture, previous = texture.image;
+    const width = value => value?.naturalWidth || value?.width || 0;
+    const height = value => value?.naturalHeight || value?.height || 0;
+    if (previous && image && (width(previous) !== width(image) || height(previous) !== height(image))) {
+      // Three r160/WebGL2 uses immutable texStorage2D. needsUpdate alone sends
+      // texSubImage2D into that old allocation and cannot grow 2/16px to the
+      // full image. Release the GPU allocation, preserving Texture identity,
+      // its material settings and the in-flight image job. Our dispose listener
+      // is for an owner's real disposal, not this internal storage refresh.
+      if (subscriber.dispose) texture.removeEventListener?.('dispose', subscriber.dispose);
+      try { texture.dispose?.(); }
+      finally { if (subscriber.dispose) texture.addEventListener?.('dispose', subscriber.dispose); }
+    }
+    texture.image = image; texture.needsUpdate = true;
+  }
   function deliverTexture(subscriber, image, error) {
     if (subscriber.ended) return;
     subscriber.ended = true;
     try {
       if (error) subscriber.onError?.(error);
-      else { subscriber.texture.image = image; subscriber.texture.needsUpdate = true; subscriber.onLoad?.(subscriber.texture); }
+      else { assignTextureImage(subscriber, image); subscriber.onLoad?.(subscriber.texture); }
     } catch (error) { callbackError(error); }
     finally { subscriber.manager.itemEnd(subscriber.url); }
   }
@@ -298,7 +314,7 @@
       if (!image || job.cancelled || lifetime.signal.aborted) return null;
       job.previewImage = image;
       for (const subscriber of job.subscribers) {
-        subscriber.texture.image = image; subscriber.texture.needsUpdate = true;
+        assignTextureImage(subscriber, image);
       }
       return image;
     });
@@ -316,7 +332,7 @@
     if (job.degraded) recoveredImages++;
     for (const subscriber of job.subscribers) {
       if (!subscriber.ended) deliverTexture(subscriber, image);
-      else { subscriber.texture.image = image; subscriber.texture.needsUpdate = true; }
+      else assignTextureImage(subscriber, image);
     }
     releaseJob(job); textureStatus();
   }
@@ -402,7 +418,7 @@
     manager.itemStart(resolved);
     if (lifetime.signal.aborted) { deliverTexture(subscriber, null, abortError()); return texture; }
     const cached = THREE.Cache?.get(resolved);
-    if (cached !== undefined) { texture.image = cached; texture.needsUpdate = true; setTimeout(() => deliverTexture(subscriber, cached, lifetime.signal.aborted ? abortError() : null), 0); return texture; }
+    if (cached !== undefined) { assignTextureImage(subscriber, cached); setTimeout(() => deliverTexture(subscriber, cached, lifetime.signal.aborted ? abortError() : null), 0); return texture; }
     let job = textureJobs.get(resolved);
     if (!job) {
       job = { url: resolved, originalURL, crossOrigin: this.crossOrigin, subscribers: new Set(), attempts: 0, backgroundAttempts: 0,
@@ -417,7 +433,7 @@
     texture.addEventListener?.('dispose', subscriber.dispose); job.subscribers.add(subscriber);
     if (job.delivered) deliverTexture(subscriber, job.previewImage);
     else {
-      prepareTexturePreview(job);texture.image = job.previewImage;texture.needsUpdate = true;
+      prepareTexturePreview(job);assignTextureImage(subscriber, job.previewImage);
       if (job.state === 'new') queueImage(job);
     }
     return texture;
